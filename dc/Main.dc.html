@@ -1149,6 +1149,14 @@ section.fd2{container-type:size}
 .hx .bar{bottom:calc(-48px - var(--gy,0px))}
 .hx .cv{inset:calc(-64px - var(--gy,0px)) calc(-80px - var(--gx,0px)) calc(-80px - var(--gy,0px))}
 .hx .ink{left:calc(-80px - var(--gx,0px));top:calc(-64px - var(--gy,0px));width:calc(100% + 160px + 2 * var(--gx,0px));height:calc(100% + 128px + 2 * var(--gy,0px))}
+/* fluid bring */
+.stg-a .idx{left:auto;right:0}
+.stg-a{width:auto!important;align-self:stretch}
+/* ask me memoji: always a circle, fades in */
+.ak-me{flex:none!important;flex-shrink:0!important;aspect-ratio:1/1}
+.ak-thread .ak-me{animation:ak-me-fade .8s ease both!important;transform:none}
+@keyframes ak-me-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.ak-thread .ak-me{animation:none!important}}
 </style>
 </helmet>
 <div class="{{themeClass}}" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; min-height: 720px; overflow: hidden; background: var(--background-page)">
@@ -1788,7 +1796,7 @@ class Component extends DCLogic {
       // Full line is laid out from the start (words invisible), so nothing reflows or jumps as it appears
       g.innerHTML = '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' + words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + '</span>'; }).join(' ');
       // a conversation from earlier is still here when you come back
-      var CH = window.__luChat; if (!CH) { try { CH = window.__luChat = JSON.parse(localStorage.getItem('lu-chat') || '[]'); } catch (e) { CH = window.__luChat = []; } }
+      var CH = window.__luChat; if (!CH) { try { CH = window.__luChat = JSON.parse(sessionStorage.getItem('lu-chat') || '[]'); } catch (e) { CH = window.__luChat = []; } }
       if (CH.length) { g.classList.add('done'); CH.forEach(function (m) { var qe = document.createElement('div'); qe.className = 'ak-q'; qe.textContent = m.q; th.appendChild(qe); var ae = document.createElement('div'); ae.className = 'ak-a'; ae.textContent = m.a; th.appendChild(ae); }); f.classList.add('has-thread'); requestAnimationFrame(function () { th.scrollTop = th.scrollHeight; }); return; }
       // the greeting arrives whole and rises in with the rest of the view, like What I bring and Experience
       g.classList.add('done', 'arrive'); return;
@@ -1824,7 +1832,7 @@ class Component extends DCLogic {
     var down = function () { th.scrollTop = th.scrollHeight; };
     down();
     var answer = this.findAnswer(text, id);
-    var CH = window.__luChat || (window.__luChat = []); CH.push({ q: text, a: answer }); try { localStorage.setItem('lu-chat', JSON.stringify(CH.slice(-20))); } catch (e) {}
+    var CH = window.__luChat || (window.__luChat = []); CH.push({ q: text, a: answer }); try { sessionStorage.setItem('lu-chat', JSON.stringify(CH.slice(-20))); } catch (e) {}
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var hand = function () { if (answer !== ASK_FALLBACK) return; var hd = document.createElement('div'); hd.className = 'ak-hand'; hd.innerHTML = '<button type="button" class="ak-pass">Send it to Luzanne <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button><button type="button" class="ak-sug" data-id="process" data-q="What&#39;s your design process?">What&#39;s your design process?</button><button type="button" class="ak-sug" data-id="proud" data-q="Tell me about a project you&#39;re proud of.">A project I&#39;m proud of</button>'; hd.querySelector('.ak-pass').setAttribute('data-q', text); th.appendChild(hd); th.scrollTo({ top: th.scrollHeight, behavior: 'smooth' }); };
     if (reduce) { ae.textContent = answer; down(); hand(); return; }
@@ -1860,7 +1868,7 @@ class Component extends DCLogic {
     var down = function () { th.scrollTop = th.scrollHeight; };
     down();
     var answer = this.findAnswer(text, id);
-    var CH = window.__luChat || (window.__luChat = []); CH.push({ q: text, a: answer }); try { localStorage.setItem('lu-chat', JSON.stringify(CH.slice(-20))); } catch (e) {}
+    var CH = window.__luChat || (window.__luChat = []); CH.push({ q: text, a: answer }); try { sessionStorage.setItem('lu-chat', JSON.stringify(CH.slice(-20))); } catch (e) {}
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var hand = function () { if (answer !== ASK_FALLBACK) return; var hd = document.createElement('div'); hd.className = 'ak-hand'; hd.innerHTML = '<button type="button" class="ak-pass">Send it to Luzanne <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button><button type="button" class="ak-sug" data-id="process" data-q="What&#39;s your design process?">What&#39;s your design process?</button><button type="button" class="ak-sug" data-id="proud" data-q="Tell me about a project you&#39;re proud of.">A project I&#39;m proud of</button>'; hd.querySelector('.ak-pass').setAttribute('data-q', text); th.appendChild(hd); th.scrollTo({ top: th.scrollHeight, behavior: 'smooth' }); };
     if (reduce) { ae.textContent = answer; down(); hand(); return; }
