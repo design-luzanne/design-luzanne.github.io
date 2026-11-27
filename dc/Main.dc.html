@@ -1142,7 +1142,13 @@ a{color:inherit}a:hover{color:inherit}
 @keyframes xe-open{from{opacity:0;transform:scale(.96);transform-origin:left top}to{opacity:1;transform:none}}
 /* end case study overlay */
 /* fluid hero */
-.hh.hx{width:624px;max-width:100%;align-self:center}
+section.fd2{container-type:size}
+.hh.hx{--gx:calc((100cqw - 624px) / 2);--gy:calc((100cqh - 544px) / 2);flex:none;width:624px;height:528px;max-width:100%;align-self:center;margin-top:max(0px, var(--gy))}
+.hx .skip{top:calc(-40px - var(--gy,0px));right:calc(-56px - var(--gx,0px))}
+.hx .mini{bottom:calc(-56px - var(--gy,0px));right:calc(-56px - var(--gx,0px))}
+.hx .bar{bottom:calc(-48px - var(--gy,0px))}
+.hx .cv{inset:calc(-64px - var(--gy,0px)) calc(-80px - var(--gx,0px)) calc(-80px - var(--gy,0px))}
+.hx .ink{left:calc(-80px - var(--gx,0px));top:calc(-64px - var(--gy,0px));width:calc(100% + 160px + 2 * var(--gx,0px));height:calc(100% + 128px + 2 * var(--gy,0px))}
 </style>
 </helmet>
 <div class="{{themeClass}}" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; min-height: 720px; overflow: hidden; background: var(--background-page)">
