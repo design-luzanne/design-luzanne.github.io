@@ -1242,6 +1242,10 @@ section.fd2:not(:has(form.cf)) .toast{display:none!important}
 .hx.live.min .mini{visibility:visible;transition:opacity .6s ease .2s,transform .9s cubic-bezier(.16,1,.3,1) .2s,visibility 0s}
 section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opacity .25s ease}
 .hx.done .skip,.hx.live .skip{visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+/* mobile: the top nav stays put while the page scrolls */
+.mob div:has(> nav.fd0){display:contents!important}
+.mob nav.fd0{position:sticky;top:16px;z-index:30}
+.mob nav.fd0:before{content:"";position:absolute;left:-16px;right:-16px;top:-16px;bottom:-8px;z-index:-1;background:linear-gradient(to bottom,var(--background-page) 70%,transparent);pointer-events:none}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
