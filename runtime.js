@@ -58,8 +58,9 @@
     var doc = new DOMParser().parseFromString(src, 'text/html');
     var xdc = doc.querySelector('x-dc');
     var helmet = xdc.querySelector('helmet');
+    var added = [];
     if (helmet) helmet.querySelectorAll('style').forEach(function (st) {
-      var s = document.createElement('style'); s.textContent = asset(st.textContent); document.head.appendChild(s);
+      var s = document.createElement('style'); s.textContent = asset(st.textContent); document.head.appendChild(s); added.push(s);
     });
     var scr = doc.querySelector('script[data-dc-script]');
     var props = {};
@@ -69,7 +70,8 @@
     var root = doc.createElement('div');
     xdc.childNodes.forEach(function (c) { if (c !== helmet) root.appendChild(c.cloneNode(true)); });
     var tpl = kids(root, asset);
-    Comp.prototype.__tpl = function (v) { return h(P.Fragment, null, tpl(v)); };
+    Comp.prototype.__tpl = function (v) { window.__dc = this; return h(P.Fragment, null, tpl(v)); };
     P.render(h(Comp, props), el);
+    return { unmount: function () { P.render(null, el); added.forEach(function (s) { s.remove(); }); window.__dc = null; } };
   };
 })();

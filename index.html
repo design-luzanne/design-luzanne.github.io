@@ -31,9 +31,12 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
   var stage = document.getElementById('stage');
   var EXT = {"9edb0f0e5747ef205cb5f635b741a0d8": "woff2", "2371cc64e29406474953cb3f01556af2": "woff2", "e9d0ca9f927936c7bd5bbad01605cb40": "png", "28f9bf1305aac568859c12fdb20f7b65": "woff", "30931b10b03f1e4bc0442e08d7865849": "woff", "ea8d95019ae1a3a62becedebc9d7bb51": "jpg", "543dfc0cbfd675ebbf520ddb30706fb9": "png", "d64bf8cf83d369ddefe8cb65cce6e2bf": "jpg", "c069bc51216c1e5d6d0d968e9cb3a63d": "jpg", "5ced63d0594a4ae94682d6fcc1e891e2": "png", "0ef8ff74515b1014db823296b9ff0435": "jpg", "d47547fa1f261a56a956638867fc0274": "woff", "5d667c540b0aa9ab54780245cd516ff8": "woff2"};
   function asset(s) { return s.replace(/\/_blob\/([a-f0-9]{32})/g, function (_, id) { return 'assets/' + id + '.' + (EXT[id] || 'png'); }); }
+  // focus rings only for keyboard users
+  document.addEventListener('pointerdown', function () { document.documentElement.classList.add('using-mouse'); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.remove('using-mouse'); }, true);
   // desktop never lays out smaller than the designed 1280 x 832 (smaller windows scale down) and zooms up past 1440 x 900
   function fit() {
-    if (MOBILE) return;
+    if (MOBILE) { stage.classList.remove('desk'); stage.style.width = ''; stage.style.height = ''; stage.style.transform = ''; document.body.style.overflow = ''; return; }
     var vw = window.innerWidth, vh = window.innerHeight, k = Math.min(1, vw / 1280, vh / 832);
     if (k >= 1) k = Math.max(1, Math.min(1.25, vw / 1440, vh / 900)); // big screens zoom up, to 125% at most
     stage.classList.add('desk');
@@ -41,18 +44,34 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
     stage.style.transform = k !== 1 ? 'scale(' + k + ')' : '';
     document.body.style.overflow = 'hidden';
   }
-  fit();
-  window.addEventListener('resize', function () { if ((window.innerWidth < 1024) !== MOBILE) { location.reload(); return; } fit(); });
-  // focus rings only for keyboard users
-  document.addEventListener('pointerdown', function () { document.documentElement.classList.add('using-mouse'); }, true);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.remove('using-mouse'); }, true);
   var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  fetch(MOBILE ? 'dc/Mobile.dc.html' : 'dc/Main.dc.html').then(function (r) { return r.text(); }).then(function (src) {
-    mountDC(src, stage, { dark: dark }, asset);
-    // the page behind the board follows its theme
-    var paint = function () { var r = stage.firstElementChild; if (r) document.body.style.background = getComputedStyle(r).getPropertyValue('--background-page') || ''; };
-    paint(); new MutationObserver(paint).observe(stage, { attributes: true, subtree: false, childList: true });
-    var r = stage.firstElementChild; if (r) new MutationObserver(paint).observe(r, { attributes: true, attributeFilter: ['class'] });
+  var SRC = {}, current = null;
+  function load(name) { return SRC[name] ? Promise.resolve(SRC[name]) : fetch(name).then(function (r) { return r.text(); }).then(function (t) { SRC[name] = t; return t; }); }
+  var PANELS = { exp: 'toggleExp', bring: 'toggleBring', ask: 'toggleAsk', contact: 'toggleContact' };
+  function snapshot() { var st = (window.__dc && window.__dc.state) || {}, p = null; for (var k in PANELS) if (st[k]) p = k; return { panel: p, moon: st.moon }; }
+  function restore(view) {
+    if (!view || !window.__dc) return;
+    var c = window.__dc;
+    if (view.moon != null) c.setState({ moon: view.moon });
+    if (view.panel) { var v = c.renderVals(); if (v[PANELS[view.panel]]) v[PANELS[view.panel]](); }
+  }
+  function paintBg() { var r = stage.firstElementChild; if (r) document.body.style.background = getComputedStyle(r).getPropertyValue('--background-page') || ''; }
+  function show(view) {
+    fit();
+    return load(MOBILE ? 'dc/Mobile.dc.html' : 'dc/Main.dc.html').then(function (src) {
+      if (current) current.unmount();
+      current = mountDC(src, stage, { dark: dark }, asset);
+      setTimeout(function () { restore(view); paintBg(); }, view ? 60 : 0);
+      paintBg();
+      var r = stage.firstElementChild; if (r) new MutationObserver(paintBg).observe(r, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+  show(null);
+  // crossing between mobile and desktop swaps the layout in place and keeps you where you were
+  window.addEventListener('resize', function () {
+    var m = window.innerWidth < 1024;
+    if (m !== MOBILE) { var view = snapshot(); MOBILE = m; show(view); return; }
+    fit();
   });
 })();
 </script>
