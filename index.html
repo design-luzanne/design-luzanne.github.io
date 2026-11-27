@@ -56,22 +56,35 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
     if (view.panel) { var v = c.renderVals(); if (v[PANELS[view.panel]]) v[PANELS[view.panel]](); }
   }
   function paintBg() { var r = stage.firstElementChild; if (r) document.body.style.background = getComputedStyle(r).getPropertyValue('--background-page') || ''; }
+  var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function mount(src, view) {
+    if (current) current.unmount();
+    current = mountDC(src, stage, { dark: dark }, asset);
+    setTimeout(function () { restore(view); paintBg(); }, view ? 60 : 0);
+    paintBg();
+    var r = stage.firstElementChild; if (r) new MutationObserver(paintBg).observe(r, { attributes: true, attributeFilter: ['class'] });
+  }
   function show(view) {
-    fit();
     return load(MOBILE ? 'dc/Mobile.dc.html' : 'dc/Main.dc.html').then(function (src) {
-      if (current) current.unmount();
-      current = mountDC(src, stage, { dark: dark }, asset);
-      setTimeout(function () { restore(view); paintBg(); }, view ? 60 : 0);
-      paintBg();
-      var r = stage.firstElementChild; if (r) new MutationObserver(paintBg).observe(r, { attributes: true, attributeFilter: ['class'] });
+      if (!current || RM || !stage.animate) { fit(); mount(src, view); return; }
+      // a soft crossfade between layouts: the old one settles out, the new one rises in
+      stage.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = function () {
+        fit(); mount(src, view);
+        stage.getAnimations().forEach(function (a) { a.cancel(); });
+        stage.animate([{ opacity: 0, translate: '0 16px', filter: 'blur(6px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0px)' }], { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      };
     });
   }
   show(null);
-  // crossing between mobile and desktop swaps the layout in place and keeps you where you were
+  // crossing between mobile and desktop swaps the layout in place (once the resize settles) and keeps you where you were
+  var swapT = 0;
   window.addEventListener('resize', function () {
-    var m = window.innerWidth < 1024;
-    if (m !== MOBILE) { var view = snapshot(); MOBILE = m; show(view); return; }
     fit();
+    clearTimeout(swapT);
+    swapT = setTimeout(function () {
+      var m = window.innerWidth < 1024;
+      if (m !== MOBILE) { var view = snapshot(); MOBILE = m; show(view); }
+    }, 140);
   });
 })();
 </script>
