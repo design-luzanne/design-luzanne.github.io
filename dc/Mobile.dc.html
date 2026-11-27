@@ -1245,7 +1245,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* mobile: the top nav stays put while the page scrolls */
 .mob div:has(> nav.fd0){display:contents!important}
 .mob nav.fd0{position:sticky;top:16px;z-index:30}
-.mob nav.fd0:before{content:"";position:absolute;left:-16px;right:-16px;top:-16px;bottom:-8px;z-index:-1;background:linear-gradient(to bottom,var(--background-page) 70%,transparent);pointer-events:none}
+.mob nav.fd0{box-shadow:0 4px 24px color-mix(in srgb,var(--effect-shadow) 50%,transparent)}
 /* mobile Ask me: once the chat starts, the card fills exactly the screen under the nav, so the field is always in view */
 .mob div:has(> div > nav.fd0):has(.ak.has-thread){height:100%;min-height:0!important;padding-bottom:16px!important}
 .mob section.fd2:has(.ak.has-thread){height:auto!important;flex:1 0 0!important;min-height:320px!important}
