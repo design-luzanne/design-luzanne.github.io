@@ -21,7 +21,7 @@ a{color:inherit}a:hover{color:inherit}
 .fade-theme .side,.fade-theme .side *:not(svg):not(g):not(path){transition:background-color var(--fade,1.2s) cubic-bezier(.37,0,.63,1),color var(--fade,1.2s) cubic-bezier(.37,0,.63,1)!important}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
-.veil{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+.veil{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .pill{position:absolute;left:0;top:-8px;width:100px;height:36px;transition-property:transform,width,opacity;border-radius:999px;background:var(--background-surface-subtle);opacity:0;transform:translateX(0);transition:transform .45s cubic-bezier(.34,1.3,.5,1),width .45s cubic-bezier(.34,1.3,.5,1),opacity .25s ease;pointer-events:none}
 .navlink{position:relative;z-index:1}
 .card{transform:perspective(900px) rotateX(0) rotateY(0);transition:transform .6s cubic-bezier(.2,.8,.2,1);will-change:transform}
@@ -1188,7 +1188,7 @@ a{color:inherit}a:hover{color:inherit}
 .xp .dl .cs-ei.on .cs-eb{display:flex;flex-direction:column;gap:4px;width:100%;padding:24px 32px;box-sizing:border-box;animation:xe-open .7s cubic-bezier(.16,1,.3,1) both}
 .xp .dl .cs-eb p.body{padding-top:4px}
 @keyframes xe-open{from{opacity:0;transform:scale(.96);transform-origin:left top}to{opacity:1;transform:none}}
-.xp .pg{width:390px;box-sizing:border-box;padding:16px 16px 48px;background:var(--background-page);color:var(--text-default);font-family:'PolySans',system-ui,sans-serif;font-weight:400;letter-spacing:0;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:16px}
+.xp .pg{width:100%;max-width:640px;margin:0 auto;box-sizing:border-box;padding:16px 16px 48px;background:var(--background-page);color:var(--text-default);font-family:'PolySans',system-ui,sans-serif;font-weight:400;letter-spacing:0;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:16px}
 .xp .pg *{box-sizing:border-box}
 .xp .pg p{margin:0}
 .xp .cs-card{background:var(--background-surface);border-radius:40px;padding:32px 24px;display:flex;flex-direction:column;gap:24px}
@@ -1221,11 +1221,13 @@ a{color:inherit}a:hover{color:inherit}
 .xp .next>span:last-child svg{transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .xp .next:hover>span:last-child svg{transform:translateX(4px)}
 /* end case study overlay */
+/* fluid hero */
+.mob .hh.hx{margin-left:calc((100% - 326px) / 2)}
 </style>
 </helmet>
-<div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 390px; height: 844px; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
+<div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
 
-<svg class="veil" ref="{{setVeil}}" width="1280" height="832" viewBox="0 0 1280 832" aria-hidden="true">
+<svg class="veil" ref="{{setVeil}}" width="100%" height="100%" viewBox="0 0 1280 832" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
 <clipPath id="lu-hole-clip"><rect x="-30" y="-30" width="120" height="56.34"></rect></clipPath>
 <mask id="lu-window" ref="{{setMask}}" x="0" y="0" width="1280" height="832">
@@ -1242,7 +1244,7 @@ a{color:inherit}a:hover{color:inherit}
 <path ref="{{setLdDot}}" d="M45.3203 21.5613C46.6289 21.3171 47.8877 22.1795 48.1318 23.488C48.3764 24.7966 47.5137 26.0558 46.2051 26.3005C44.8967 26.545 43.6368 25.6824 43.3926 24.3738C43.148 23.0649 44.0117 21.8057 45.3203 21.5613Z" fill="#F7F7F7" style="transform-box: fill-box; transform-origin: center; transform: scale(0)"></path>
 </svg>
 
-<div ref="{{setStage}}" style="position: relative; transform-origin: 50% 50%; z-index: 2; width: 390px; min-height: 844px; background: var(--background-page); font-family: 'PolySans', system-ui, sans-serif; letter-spacing: 0; color: var(--text-default); display: flex; flex-direction: column; gap:16px; padding:16px 16px 40px; box-sizing: border-box; align-items: stretch">
+<div ref="{{setStage}}" style="position: relative; transform-origin: 50% 50%; z-index: 2; width: 100%; max-width: 640px; margin: 0 auto; min-height: 100%; background: var(--background-page); font-family: 'PolySans', system-ui, sans-serif; letter-spacing: 0; color: var(--text-default); display: flex; flex-direction: column; gap:16px; padding:16px 16px 40px; box-sizing: border-box; align-items: stretch">
 
 <div style="width: 100%; display: flex; flex-direction: column; gap:16px; flex-shrink: 0">
 <nav class="fd0" ref="{{setNav}}" aria-label="Main" style="width: 100%; padding:12px 0; box-sizing: border-box; border-radius: 999px; background: var(--background-surface)">
