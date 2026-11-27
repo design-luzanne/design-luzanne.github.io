@@ -1228,6 +1228,9 @@ a{color:inherit}a:hover{color:inherit}
 .ak-thread .ak-me{animation:ak-me-fade .8s ease both!important;transform:none}
 @keyframes ak-me-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.ak-thread .ak-me{animation:none!important}}
+/* autofill keeps the field colour, no browser blue */
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill{-webkit-text-fill-color:var(--text-default);caret-color:var(--text-default);-webkit-box-shadow:0 0 0 1000px transparent inset;transition:background-color 600000s 0s,color 600000s 0s}
+input:autofill,textarea:autofill{background:transparent}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
