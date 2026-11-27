@@ -11,7 +11,8 @@
 <style>
 html,body{margin:0;height:100%;background:#F7F7F7;transition:background-color .6s ease}
 body{overflow-x:hidden;overflow-y:auto}
-#stage{width:100%;height:100%}
+#stage{width:100%;height:100%;transform-origin:0 0}
+#stage.desk [style*="--fade"]{height:100%!important;min-height:0!important}
 .using-mouse :focus-visible{outline:none!important}
 noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
 </style>
@@ -27,7 +28,17 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
   var stage = document.getElementById('stage');
   var EXT = {"9edb0f0e5747ef205cb5f635b741a0d8": "woff2", "2371cc64e29406474953cb3f01556af2": "woff2", "e9d0ca9f927936c7bd5bbad01605cb40": "png", "28f9bf1305aac568859c12fdb20f7b65": "woff", "30931b10b03f1e4bc0442e08d7865849": "woff", "ea8d95019ae1a3a62becedebc9d7bb51": "jpg", "543dfc0cbfd675ebbf520ddb30706fb9": "png", "d64bf8cf83d369ddefe8cb65cce6e2bf": "jpg", "c069bc51216c1e5d6d0d968e9cb3a63d": "jpg", "5ced63d0594a4ae94682d6fcc1e891e2": "png", "0ef8ff74515b1014db823296b9ff0435": "jpg", "d47547fa1f261a56a956638867fc0274": "woff", "5d667c540b0aa9ab54780245cd516ff8": "woff2"};
   function asset(s) { return s.replace(/\/_blob\/([a-f0-9]{32})/g, function (_, id) { return 'assets/' + id + '.' + (EXT[id] || 'png'); }); }
-  window.addEventListener('resize', function () { if ((window.innerWidth < 1024) !== MOBILE) location.reload(); });
+  // desktop never lays out smaller than the designed 1280 x 832: smaller windows scale the page down
+  function fit() {
+    if (MOBILE) return;
+    var vw = window.innerWidth, vh = window.innerHeight, k = Math.min(1, vw / 1280, vh / 832);
+    stage.classList.add('desk');
+    stage.style.width = (vw / k) + 'px'; stage.style.height = (vh / k) + 'px';
+    stage.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+    document.body.style.overflow = 'hidden';
+  }
+  fit();
+  window.addEventListener('resize', function () { if ((window.innerWidth < 1024) !== MOBILE) { location.reload(); return; } fit(); });
   // focus rings only for keyboard users
   document.addEventListener('pointerdown', function () { document.documentElement.classList.add('using-mouse'); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.remove('using-mouse'); }, true);
