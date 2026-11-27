@@ -9,7 +9,7 @@
   DCLogic.prototype.render = function () { return this.__tpl(this.renderVals ? this.renderVals() : {}); };
   window.DCLogic = DCLogic;
 
-  var ONE = /^\{\{\s*([\w.$]+)\s*\}\}$/, ANY = /\{\{\s*([\w.$]+)\s*\}\}/g;
+  var SCK = 0, ONE = /^\{\{\s*([\w.$]+)\s*\}\}$/, ANY = /\{\{\s*([\w.$]+)\s*\}\}/g;
   function look(v, p) { var o = v, k = p.split('.'); for (var i = 0; i < k.length && o != null; i++) o = o[k[i]]; return o; }
   function val(str, v) {
     var m = str.match(ONE); if (m) return look(v, m[1]);
@@ -29,8 +29,9 @@
     if (node.nodeType !== 1) return null;
     var tag = node.namespaceURI === 'http://www.w3.org/1999/xhtml' ? node.localName : node.localName;
     if (tag === 'sc-if') {
-      var cond = node.getAttribute('value') || '', inner = kids(node, asset);
-      return function (v) { return val(cond, v) ? h(P.Fragment, null, inner(v)) : null; };
+      var cond = node.getAttribute('value') || '', inner = kids(node, asset), key = 'sc' + (++SCK);
+      // keyed, so switching branches swaps the DOM instead of reusing another branch's nodes
+      return function (v) { return val(cond, v) ? h(P.Fragment, { key: key }, inner(v)) : h(P.Fragment, { key: key }); };
     }
     var stat = {}, dyn = [];
     for (var i = 0; i < node.attributes.length; i++) {

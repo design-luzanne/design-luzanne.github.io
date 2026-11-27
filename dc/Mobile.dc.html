@@ -1611,6 +1611,7 @@ function runE(h){ var it=[].slice.call(h.querySelectorAll('.ei')), list=h.queryS
   }
   it.forEach(function(e,i){ e.querySelector('.eh').addEventListener('click',function(){ go(i); }); });
   window.addEventListener('resize',fit);
+  if(window.ResizeObserver){ try{ new ResizeObserver(function(){ fit(); }).observe(list); }catch(e){} }
   go(0);
 }
 class Component extends DCLogic {
