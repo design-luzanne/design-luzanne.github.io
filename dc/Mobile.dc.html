@@ -1249,6 +1249,12 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* mobile Ask me: once the chat starts, the card fills exactly the screen under the nav, so the field is always in view */
 .mob div:has(> div > nav.fd0):has(.ak.has-thread){height:100%;min-height:0!important;padding-bottom:16px!important}
 .mob section.fd2:has(.ak.has-thread){height:auto!important;flex:1 0 0!important;min-height:320px!important}
+/* mobile canvas: the dot grid fills the whole hero card, fading 64 at every edge */
+.mob .hx .cv{display:none!important}
+.mob section.fd2:has(.hh.hx){position:relative;isolation:isolate}
+.mob section.fd2:has(.hh.hx)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background-image:radial-gradient(var(--border-default) 1px,transparent 1.3px);background-size:16px 16px;background-position:center;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 64px,#000 calc(100% - 64px),transparent 100%),linear-gradient(to bottom,transparent 0,#000 64px,#000 calc(100% - 64px),transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 64px,#000 calc(100% - 64px),transparent 100%),linear-gradient(to bottom,transparent 0,#000 64px,#000 calc(100% - 64px),transparent 100%);mask-composite:intersect;opacity:0;transition:opacity 1.2s ease}
+.mob section.fd2:has(.hh.hx.design)::before{opacity:1}
+.mob section.fd2:has(.hh.hx.done)::before{opacity:0}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
@@ -2337,9 +2343,9 @@ class Component extends DCLogic {
   bgParts() {
     // each part recedes into depth with a little drift away from the card
     return [
-      [this._nav, 'translateY(-16px) scale(.96)'],
+      [this._nav, (this._root && this._root.classList.contains('mob')) ? 'none' : 'translateY(-16px) scale(.96)'],
       [this._hero, 'translateX(-24px) scale(.94)'],
-      [(this._sc && this._xp && this._sc.contains(this._xp)) ? this._root.querySelector('.side') : this._sc, 'translateX(32px) scale(.94)']
+      [(this._sc && this._xp && this._sc.contains(this._xp)) ? this._root.querySelector('.side') : this._sc, (this._root && this._root.classList.contains('mob')) ? 'scale(.97)' : 'translateX(32px) scale(.94)']
     ].filter(function (p) { return p[0] && p[0].animate; });
   }
   bgOut(reduce) {
@@ -2354,13 +2360,13 @@ class Component extends DCLogic {
   }
   bgIn(reduce) {
     (this._bg || []).forEach(function (x) { x.cancel(); });
-    var parts = this.bgParts(), last = parts.length - 1;
+    var parts = this.bgParts(), last = parts.length - 1, mob = !!(this._root && this._root.classList.contains('mob'));
     this._bg = parts.map(function (p, n) {
       return p[0].animate([
         { opacity: 0, transform: p[1], filter: 'blur(12px)' },
         { opacity: .6, filter: 'blur(4px)', offset: .45 },
         { opacity: 1, transform: 'none', filter: 'blur(0px)' }
-      ], { duration: reduce ? 0 : 900, delay: reduce ? 0 : 220 + (last - n) * 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      ], { duration: reduce ? 0 : (mob ? 680 : 900), delay: reduce || mob ? 0 : 220 + (last - n) * 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
     });
   }
   openCard(i) {
@@ -2415,6 +2421,8 @@ class Component extends DCLogic {
       (self._anims || []).forEach(function (x) { x.cancel(); });
       (self._bg || []).forEach(function (x) { x.cancel(); });
       if (c) c.style.visibility = 'hidden';
+      /* mobile: bring the card up under the nav first (hidden behind the overlay), so the overlay shrinks into it instead of sliding off the bottom */
+      if (root && c && root.classList.contains('mob')) { var cr0 = c.getBoundingClientRect(), rr0 = root.getBoundingClientRect(), mx0 = root.scrollHeight - root.clientHeight; var st2 = Math.max(0, Math.min(mx0, root.scrollTop + (cr0.top - rr0.top) - 72)); root.scrollTop = st2; xp.style.top = st2 + 'px'; }
       var a = c ? self.rel(c) : { x: 0, y: 0, w: W, h: H }, to = img ? self.coverBox(img) : null;
       var D = reduce ? 0 : 780, ease = 'cubic-bezier(.65,0,.35,1)';
       var clip = function (q, r) { return 'inset(' + q.y.toFixed(1) + 'px ' + (W - q.x - q.w).toFixed(1) + 'px ' + (H - q.y - q.h).toFixed(1) + 'px ' + q.x.toFixed(1) + 'px round ' + r + 'px)'; };
