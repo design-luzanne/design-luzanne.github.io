@@ -572,7 +572,7 @@ a{color:inherit}a:hover{color:inherit}
 .stg-a .area{left:0;right:auto;top:0;bottom:auto;width:340px;height:300px}
 .stg-a .idx{left:528px;top:0}
 
-/* What I bring layout v4: card and copy stacked as one group, 72px apart, centred in the hero */
+/* What I bring layout v4: card and copy stacked as one group, 40px apart, centred in the hero */
 .stg-a .area{top:0;transition:top .8s cubic-bezier(.22,1,.36,1)}
 .stg-a .txt{top:0;bottom:auto;height:auto;transition:top .8s cubic-bezier(.22,1,.36,1)}
 .stg-a .ch{top:0;bottom:auto}
@@ -1189,7 +1189,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* What I bring: copy never closer than 48 to the chapter list */
 .stg-a .txt{max-width:calc(100% - var(--idx-w,0px) - 48px)}.stg-a .ch{max-width:100%}
 .mob .stg-a .txt,.mob .stg-a .ch{max-width:none}
-/* What I bring desktop carousel: the next chapter stays hidden; on change the current one Recedes and the next Rises in (the shared Recede and Rise motion) */
+/* What I bring desktop carousel: the next chapter peeks in below, faded, no blur (the peek box reaches 80px past each side so nothing is cut off). On change the current one Recedes and the peek glides up into place */
 .stg-a.car{clip-path:inset(-64px -2000px -64px -2000px)}
 .stg-a.car .ch{transition:none!important}
 .stg-a.car .ch:not(.car-txt .ch){transform:none!important}
@@ -1198,6 +1198,8 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .stg-a .car-g .car-txt{top:0;transition:none}
 .stg-a .car-g .car-area{transition:none}
 .stg-a .car-ghost{z-index:2}
+.stg-a .car-peek{z-index:1;left:-80px;right:-80px;height:224px;-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 96px,transparent 224px);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 96px,transparent 224px)}
+.stg-a .car-peek > *{margin-left:80px;opacity:.5}
 .stg.car .area .hudw .hud>:not(.rx):not(.go){transform:none;filter:none;transition:none}
 </style>
 </helmet>
@@ -1954,7 +1956,7 @@ class Component extends DCLogic {
     // Desktop vertical carousel: the next chapter stays hidden; on change the current one Recedes and the next Rises in, like every other view
     if (!st.closest('.mob') && st.classList.contains('stg-a')) (function () {
       st.classList.add('car');
-      var NAMES = ['hw-craft', 'hw-cx', 'hw-sys', 'hw-team', 'hw-range'], GAPC = 72, GAPP = 64;
+      var NAMES = ['hw-craft', 'hw-cx', 'hw-sys', 'hw-team', 'hw-range'], GAPC = 40, GAPP = 64;
       var group = function (k) {
         var c = st.querySelector('.ch[data-i="' + k + '"]'), hw = st.querySelector('.area .hudw.' + NAMES[k]), area = st.querySelector('.area'), sh = st.querySelector('.area .shell');
         if (!c || !hw || !area || !sh) return null;
@@ -1968,6 +1970,8 @@ class Component extends DCLogic {
         return g;
       };
       var bottomOf = function () { var area = st.querySelector('.area'), sh = st.querySelector('.area .shell'); return (parseFloat(area.style.top) || 0) + (parseFloat(sh.style.height) || sh.offsetHeight) + GAPP; };
+      var peek = null;
+      var place = function (k) { if (peek) peek.remove(); peek = group((k + 1) % n); if (!peek) return; peek.classList.add('car-peek'); peek.style.top = bottomOf() + 'px'; st.appendChild(peek); return peek; };
       st._carT = 1250;
       st._car = {
         before: function (prev, nxt) {
@@ -1976,21 +1980,26 @@ class Component extends DCLogic {
           return { fwd: nxt !== (prev + n - 1) % n, D: bottomOf(), gh: g };
         },
         after: function (k, C) {
-          if (!C) return;
-          // Same language as the rest of the site: the outgoing chapter Recedes (820ms ease-soft, scales to .96, drifts 32px away, blurs and fades, 30ms stagger);
-          // 220ms later the new one Rises like Contact and Ask me (ease-soft, 35ms stagger, the headline travels furthest: 88px, then 64, then 48; fades in from a 6px blur)
-          var E = 'cubic-bezier(.22,1,.36,1)', s = C.fwd ? 1 : -1, gh = C.gh;
+          var old = peek; peek = null; var np = place(k);
+          if (!C) { if (old) old.remove(); return; }
+          // The outgoing chapter Recedes (820ms ease-soft, .96, 32px away, text blurs and fades, 30ms stagger).
+          // Going forward, the peek glides up into place: the real chapter travels up from the peek's spot on Rise timing (ease-soft, copy first, card 70ms behind) and takes over from the faded peek as it goes.
+          // The next peek then rises in underneath, 48px, once the new chapter has nearly landed.
+          var E = 'cubic-bezier(.22,1,.36,1)', s = C.fwd ? 1 : -1, gh = C.gh, D = C.D;
           var y = function (v, sc) { return 'translate3d(0,' + v + 'px,0)' + (sc ? ' scale(' + sc + ')' : ''); };
           var recede = function (el, i, blur) { if (!el) return null; return el.animate([{ transform: y(0), opacity: 1, filter: blur ? 'blur(0px)' : 'none' }, { opacity: 0, filter: blur ? 'blur(12px)' : 'none', offset: .6 }, { transform: y(-s * 32, .96), opacity: 0, filter: blur ? 'blur(12px)' : 'none' }], { duration: 820, delay: 30 * i, easing: E, fill: 'forwards' }); };
           var a1 = recede(gh.querySelector('.car-txt'), 0, true), a2 = recede(gh.querySelector('.car-area'), 1, false);
           var last = a2 || a1; if (last) last.onfinish = function () { gh.remove(); }; else gh.remove();
-          var c = st.querySelector('.ch[data-i="' + k + '"]');
-          var rise = function (el, ry, t, d, blur) { if (!el) return; el.animate([{ transform: y(s * ry), opacity: 0, filter: blur ? 'blur(6px)' : 'none' }, { opacity: 1, filter: blur ? 'blur(0px)' : 'none', offset: .55 }, { transform: y(0), opacity: 1, filter: blur ? 'blur(0px)' : 'none' }], { duration: t, delay: 220 + d, easing: E, fill: 'backwards' }); };
-          rise(c && c.querySelector('h3'), 88, 1100, 0, true);
-          rise(c && c.querySelector('p'), 64, 1000, 35, true);
-          rise(st.querySelector('.area'), 48, 960, 70, false);
+          var from = s * D, parts = [[st.querySelector('.txt'), old && old.querySelector('.car-txt'), 1100, 0], [st.querySelector('.area'), old && old.querySelector('.car-area'), 960, 70]];
+          parts.forEach(function (p) {
+            if (p[0]) p[0].animate([{ transform: y(from), opacity: 0 }, { opacity: 1, offset: .6 }, { transform: y(0), opacity: 1 }], { duration: p[2], delay: 60 + p[3], easing: E, fill: 'backwards' });
+            if (C.fwd && p[1]) p[1].animate([{ transform: y(0), opacity: 1 }, { opacity: 0, offset: .5 }, { transform: y(-D), opacity: 0 }], { duration: p[2], delay: 60 + p[3], easing: E, fill: 'forwards' });
+          });
+          if (old) { old.style.zIndex = '0'; old.animate([{ opacity: 1 }, { opacity: C.fwd ? 1 : 0 }], { duration: C.fwd ? 1200 : 400, easing: E, fill: 'forwards' }).onfinish = function () { old.remove(); }; }
+          if (np) np.animate([{ transform: y(48), opacity: 0 }, { transform: y(0), opacity: 1 }], { duration: 960, delay: 520, easing: E, fill: 'backwards' });
         }
       };
+      window.addEventListener('resize', function () { if (peek && cur >= 0) place(cur); });
     })();
     // hovering the section pauses it, so there is always time to read; it picks up where it left off
     st.addEventListener('mouseenter', function () { if (FIX >= 0 || !timer) return; clearTimeout(timer); timer = 0; left = Math.max(400, DUR - (Date.now() - tStart)); st.classList.add('paused'); });
@@ -2126,7 +2135,7 @@ class Component extends DCLogic {
     var hws = [].slice.call(st.querySelectorAll('.area .hudw'));
     st._cards = function (k) {
       var on = null; hws.forEach(function (h) { var a = h.classList.contains(CARDS[k]); h.classList.toggle('act', a); if (a) on = h; });
-      if (on) { var hh = on.querySelector('.hud').offsetHeight, chE = st.querySelector('.ch[data-i="' + k + '"]'), tE = st.querySelector('.txt'), GAP = 72;
+      if (on) { var hh = on.querySelector('.hud').offsetHeight, chE = st.querySelector('.ch[data-i="' + k + '"]'), tE = st.querySelector('.txt'), GAP = 40;
         if (chE && tE && area) { var ixE = st.querySelector('.idx'); if (ixE) st.style.setProperty('--idx-w', ixE.offsetWidth + 'px'); var tp = 0; /* top-aligned, so the headline sits where Experience's does */ var first = !st._placed; if (first) { area.style.transition = 'none'; tE.style.transition = 'none'; } tE.style.top = tp + 'px'; area.style.top = (tp + chE.offsetHeight + GAP) + 'px'; /* copy first, then the card, like Experience */ if (first) { void area.offsetWidth; area.style.transition = ''; tE.style.transition = ''; st._placed = true; st.classList.add('placed', 'first'); setTimeout(function () { st.classList.remove('first'); }, 1200); } } }
       if (on && shell) { var hd = on.querySelector('.hud'); if (FIX >= 0) shell.style.transition = 'none'; shell.style.height = hd.offsetHeight + 'px'; if (FIX >= 0) { void shell.offsetWidth; shell.style.transition = ''; } }
     };
