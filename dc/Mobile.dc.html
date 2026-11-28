@@ -1270,6 +1270,8 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .mob .hx .hd{top:162px}
 /* memoji, headline and subcopy keep the same 24 rhythm as desktop (12.5 on screen at the phone scale) */
 .mob .hx .me{top:66px!important}
+/* tablet: more breathing room inside the Experience, What I bring and Ask me cards */
+@media (min-width:600px){.mob section.fd2:has(.hh.xe),.mob section.fd2:has(.br),.mob section.fd2:has(.ak){padding:40px!important}}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
