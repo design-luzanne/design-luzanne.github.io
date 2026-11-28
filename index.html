@@ -18,24 +18,9 @@ body{overflow-x:hidden;overflow-y:auto}
 #stage.desk [style*="--fade"]{height:100%!important;min-height:0!important}
 .using-mouse :focus-visible{outline:none!important}
 noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
-/* desktop <-> mobile: each shared block glides and reshapes (ease-soft), its old look crossfading into the new one; the rest of the page fades through */
-::view-transition-group(*){animation-duration:.9s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
-::view-transition-group(lu-nav),::view-transition-group(lu-hero),::view-transition-group(lu-card-0),::view-transition-group(lu-card-1),::view-transition-group(lu-card-2),::view-transition-group(lu-card-3){overflow:clip}
-::view-transition-group(lu-nav){border-radius:999px}
-::view-transition-group(lu-hero),::view-transition-group(lu-card-0),::view-transition-group(lu-card-1),::view-transition-group(lu-card-2),::view-transition-group(lu-card-3){border-radius:40px}
-::view-transition-group(lu-hero){animation-delay:40ms}
-::view-transition-group(lu-card-0){animation-delay:80ms}
-::view-transition-group(lu-card-1){animation-delay:120ms}
-::view-transition-group(lu-card-2){animation-delay:160ms}
-::view-transition-group(lu-card-3){animation-delay:200ms}
-::view-transition-old(*),::view-transition-new(*){height:100%;object-fit:cover;object-position:50% 0}
-::view-transition-old(*){animation:lu-vt-out .35s ease both}
-::view-transition-new(*){animation:lu-vt-in .6s cubic-bezier(.22,1,.36,1) .12s both}
-::view-transition-old(root){animation:lu-vt-out .3s ease both}
-::view-transition-new(root){animation:lu-vt-in .6s ease .1s both}
-@keyframes lu-vt-out{to{opacity:0}}
-@keyframes lu-vt-in{from{opacity:0}}
-@media (prefers-reduced-motion: reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* desktop <-> mobile: a plain crossfade, the old layout dissolving into the new one (.4s), nothing moves */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:ease}
+@media (prefers-reduced-motion: reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 </style>
 <script src="preact.min.js"></script>
 <script src="runtime.js"></script>
@@ -75,13 +60,6 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
   }
   function paintBg() { var r = stage.firstElementChild; if (r) document.body.style.background = getComputedStyle(r).getPropertyValue('--background-page') || ''; }
   var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  // the blocks both layouts share, named so the browser can morph each one into its new place
-  function nameBlocks(on) {
-    var set = function (el, n) { if (el) el.style.viewTransitionName = on ? n : ''; };
-    set(stage.querySelector('nav.fd0'), 'lu-nav');
-    set(stage.querySelector('section.fd2'), 'lu-hero');
-    [].slice.call(stage.querySelectorAll('.side .card')).slice(0, 4).forEach(function (c, i) { set(c, 'lu-card-' + i); });
-  }
   function mount(src, view) {
     if (current) current.unmount();
     current = mountDC(src, stage, { dark: dark }, asset);
@@ -89,24 +67,28 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
     paintBg();
     var r = stage.firstElementChild; if (r) new MutationObserver(paintBg).observe(r, { attributes: true, attributeFilter: ['class'] });
   }
+  // after a layout swap the hero shouldn't replay its entrance: for a moment, any scripted entrance in the hero jumps to its end
+  function settle() {
+    var until = Date.now() + 900;
+    (function tick() {
+      if (document.getAnimations) document.getAnimations().forEach(function (a) {
+        var t = a.effect && a.effect.target;
+        if (typeof CSSAnimation !== 'undefined' && (a instanceof CSSAnimation || a instanceof CSSTransition)) return;
+        if (t && t.closest && t.closest('#stage .hx')) { try { a.finish(); } catch (err) {} }
+      });
+      if (Date.now() < until) requestAnimationFrame(tick);
+    })();
+  }
   function show(view) {
     return load(MOBILE ? 'dc/Mobile.dc.html' : 'dc/Main.dc.html').then(function (src) {
       if (!current || RM || !stage.animate) { fit(); mount(src, view); return; }
-      // a morph between layouts: the nav, the main card and each project card glide and reshape from where they were to where they land, a little staggered
-      if (document.startViewTransition) {
-        nameBlocks(true);
-        var vt = document.startViewTransition(function () {
-          nameBlocks(false); fit(); mount(src, view);
-          return new Promise(function (res) { var n = 0; (function chk() { if (stage.querySelector('nav.fd0') || n++ > 30) { nameBlocks(true); res(); } else requestAnimationFrame(chk); })(); });
-        });
-        vt.finished.then(function () { nameBlocks(false); }, function () { nameBlocks(false); });
-        return;
-      }
-      // a soft crossfade between layouts: the old one settles out, the new one rises in
-      stage.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = function () {
-        fit(); mount(src, view);
+      // a plain, smooth swap: the old layout dissolves straight into the new one, nothing moves
+      if (document.startViewTransition) { document.startViewTransition(function () { fit(); mount(src, view); settle(); }); return; }
+      // older browsers: a quick fade through
+      stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).onfinish = function () {
+        fit(); mount(src, view); settle();
         stage.getAnimations().forEach(function (a) { a.cancel(); });
-        stage.animate([{ opacity: 0, translate: '0 16px', filter: 'blur(6px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0px)' }], { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out', fill: 'backwards' });
       };
     });
   }
