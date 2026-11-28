@@ -1199,6 +1199,22 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .stg-a .car-g .car-area{transition:none}
 .stg-a .car-ghost{z-index:2}
 .stg.car .area .hudw .hud>:not(.rx):not(.go){transform:none;filter:none;transition:none}
+/* Experience cards and case study decisions: when a card opens, its content steps in (12px up, fading, 40ms apart, after the card has started to grow); the old card's content fades out as it closes, and its title fades back in. No blur */
+@keyframes xe-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.xe .elist.ready .ei.on .eb,.xe .ei.mv.on .eb{animation:none}
+.xe .elist.ready .ei.on .eb > *,.xe .ei.mv.on .eb > *{animation:xe-rise .6s cubic-bezier(.33,1,.68,1) both}
+.xe .elist.ready .ei.on .eb > *:nth-child(1){animation-delay:160ms}.xe .elist.ready .ei.on .eb > *:nth-child(2){animation-delay:200ms}.xe .elist.ready .ei.on .eb > *:nth-child(3){animation-delay:240ms}.xe .elist.ready .ei.on .eb > *:nth-child(4){animation-delay:280ms}.xe .elist.ready .ei.on .eb > *:nth-child(5){animation-delay:320ms}.xe .elist.ready .ei.on .eb > *:nth-child(6){animation-delay:360ms}.xe .ei.mv.on .eb > *:nth-child(1){animation-delay:160ms}.xe .ei.mv.on .eb > *:nth-child(2){animation-delay:200ms}.xe .ei.mv.on .eb > *:nth-child(3){animation-delay:240ms}.xe .ei.mv.on .eb > *:nth-child(4){animation-delay:280ms}.xe .ei.mv.on .eb > *:nth-child(5){animation-delay:320ms}.xe .ei.mv.on .eb > *:nth-child(6){animation-delay:360ms}
+.xe .elist.ready .ei:not(.on) .eh,.xe .ei.mv:not(.on) .eh{animation:xe-rise .5s cubic-bezier(.33,1,.68,1) .2s both}
+.xe .eb > .eyr,.xe .eb > .etl{display:block}
+.xp .dl .cs-ei.on .cs-eb{animation:none}
+.xp .dl.sw .cs-ei.on .cs-eb > *{animation:xe-rise .6s cubic-bezier(.33,1,.68,1) both}
+.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(1){animation-delay:160ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(2){animation-delay:200ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(3){animation-delay:240ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(4){animation-delay:280ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(5){animation-delay:320ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(6){animation-delay:360ms}
+.xp .dl.sw .cs-ei:not(.on) .cs-eh{animation:xe-rise .5s cubic-bezier(.33,1,.68,1) .2s both}
+@media (prefers-reduced-motion: reduce){.xe .eb > *,.xe .eh,.xp .dl .cs-eb > *,.xp .dl .cs-eh{animation:none!important}}
+/* opened Experience card and case study decision: the same 32 padding on every side */
+.xe .ei.on .eb{padding:32px}
+.xe .estep{right:32px;top:38px}
+.xp .dl .cs-ei.on .cs-eb{padding:32px}
 </style>
 </helmet>
 <div class="{{themeClass}}" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; min-height: 720px; overflow: hidden; background: var(--background-page)">
@@ -1314,8 +1330,12 @@ function runDec(h){ var RM=!!(window.matchMedia&&window.matchMedia('(prefers-red
   function fit(){ var W=h.clientWidth; it.forEach(function(e){ e.querySelector('.cs-eb').style.width=W+'px'; }); }
   function go(i){ if(i===cur) return; var first=cur<0; fit();
     var mv=first?[]:[it[cur],it[i]].map(function(e){ return {e:e, r:e.getBoundingClientRect()}; });
+    var oe=first?null:it[cur], ob=oe&&oe.querySelector('.cs-eb'), gh=null;
+    if(ob&&!RM){ gh=ob.cloneNode(true); gh.setAttribute('aria-hidden','true'); gh.style.cssText+=';display:flex;flex-direction:column;gap:4px;position:absolute;left:0;top:0;width:'+ob.offsetWidth+'px;padding:'+getComputedStyle(ob).padding+';margin:0;pointer-events:none;animation:none'; }
     cur=i; it.forEach(function(e,n){ e.classList.toggle('on',n===cur); });
+    if(gh){ if(getComputedStyle(oe).position==='static') oe.style.position='relative'; oe.appendChild(gh); gh.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gh.remove(); }; }
     if(first||RM) return;
+    h.classList.add('sw');
     mv.forEach(function(o){ var e=o.e; clearTimeout(e._t); e.style.transition='none'; e.style.width=''; e.style.height=''; });
     mv.forEach(function(o){ o.r2=o.e.getBoundingClientRect(); o.k=o.r2.width/(o.e.offsetWidth||1)||1; });
     mv.forEach(function(o){ o.e.style.width=(o.r.width/o.k)+'px'; o.e.style.height=(o.r.height/o.k)+'px'; });
@@ -1572,7 +1592,10 @@ function runE(h){ var it=[].slice.call(h.querySelectorAll('.ei')), list=h.queryS
   function fit(){ var W=list.clientWidth; it.forEach(function(e){ e.querySelector('.eb').style.width=W+'px'; }); }
   function go(i){ if(i===cur) return; var first=cur<0; fit();
     var mv=first?[]:[it[cur],it[i]].map(function(e){ return {e:e, r:e.getBoundingClientRect()}; });
+    var oe=first?null:it[cur], ob=oe&&oe.querySelector('.eb'), gh=null;
+    if(ob&&!RM){ gh=ob.cloneNode(true); gh.setAttribute('aria-hidden','true'); gh.style.cssText+=';display:block;position:absolute;left:0;top:0;width:'+ob.offsetWidth+'px;padding:'+getComputedStyle(ob).padding+';margin:0;pointer-events:none;animation:none'; }
     cur=i; it.forEach(function(e,n){ e.classList.toggle('on',n===cur); });
+    if(gh){ if(getComputedStyle(oe).position==='static') oe.style.position='relative'; oe.appendChild(gh); gh.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gh.remove(); }; }
     if(first) return;
     it.forEach(function(e){ e.classList.toggle('mv', mv.some(function(o){ return o.e===e; })); });
     if(RM) return;
