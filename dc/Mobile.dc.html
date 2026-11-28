@@ -1287,6 +1287,20 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* opened Experience card and case study decision: the same 32 padding on every side */
 .xe .ei.on .eb{padding:32px}
 .xe .estep{right:32px;top:38px}
+/* larger screens: logo with the company line and role beside it, the promotion badge in its own column on the right, the paragraph full width below. Phones and tablets stay stacked */
+.xe .ei.on .eb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:16px;align-items:center}
+.xe .eb > .eai{grid-column:1;grid-row:1 / span 2;align-self:center}
+.xe .eb > .eyr{grid-column:2;grid-row:1;align-self:end;margin:0}
+.xe .eb > .etl{grid-column:2;grid-row:2;align-self:start;margin:4px 0 0}
+.xe .eb > .estep{position:static;grid-column:3;grid-row:1 / span 2;align-self:center}
+.xe .eb > p{grid-column:1 / -1;grid-row:3}
+.xe .ei.on .eb > p{margin-top:16px!important}
+.xe .ei.on .eb > .eai{margin:0}
+.mob .xe .ei.on .eb{display:block}
+.mob .xe .eb > .estep{position:absolute}
+.mob .xe .eb > .etl{margin-top:4px}
+.mob .xe .ei.on .eb > p{margin-top:8px!important}
+.mob .xe .ei.on .eb > .eai{margin:0 0 16px}
 .xp .dl .cs-ei.on .cs-eb{padding:32px}
 </style>
 </helmet>
@@ -1408,7 +1422,8 @@ function runDec(h){ var RM=!!(window.matchMedia&&window.matchMedia('(prefers-red
     var gb=null, oe=first?null:it[cur], ob=oe&&oe.querySelector('.cs-eb'), gh=null;
     if(ob&&!RM){ gh=ob.cloneNode(true); gh.setAttribute('aria-hidden','true'); gh.style.cssText+=';display:flex;flex-direction:column;gap:4px;position:absolute;left:0;top:0;width:'+ob.offsetWidth+'px;padding:'+getComputedStyle(ob).padding+';margin:0;pointer-events:none;animation:none';
       /* the promotion badge rides the card's right edge as it shrinks, instead of being cut off */
-      var gx=gh.querySelector('.estep'), bx=ob.querySelector('.estep'); if(gx&&bx){ var bs=getComputedStyle(bx); gx.style.cssText+=';right:auto;left:'+bx.offsetLeft+'px;top:'+bs.top+';animation:none'; gx.remove(); gb=gx; gb.style.right=(ob.offsetWidth-bx.offsetLeft-bx.offsetWidth)+'px'; gb.style.left='auto'; gb.style.position='absolute'; gb.style.margin='0'; } }
+      var oc=getComputedStyle(ob); ['display','gridTemplateColumns','gridTemplateRows','columnGap','alignItems'].forEach(function(k){ gh.style[k]=oc[k]; });
+      var gx=gh.querySelector('.estep'), bx=ob.querySelector('.estep'); if(gx&&bx){ gb=gx.cloneNode(true); gx.style.visibility='hidden'; gb.style.cssText+=';animation:none;top:'+(ob.offsetTop+bx.offsetTop)+'px'; gb.style.right=(ob.offsetWidth-bx.offsetLeft-bx.offsetWidth)+'px'; gb.style.left='auto'; gb.style.position='absolute'; gb.style.margin='0'; } }
     cur=i; it.forEach(function(e,n){ e.classList.toggle('on',n===cur); });
     if(gh){ if(getComputedStyle(oe).position==='static') oe.style.position='relative'; oe.appendChild(gh); gh.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gh.remove(); }; if(gb){ oe.appendChild(gb); gb.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gb.remove(); }; } }
     if(first||RM) return;
@@ -1674,7 +1689,8 @@ function runE(h){ var it=[].slice.call(h.querySelectorAll('.ei')), list=h.queryS
     var gb=null, oe=first?null:it[cur], ob=oe&&oe.querySelector('.eb'), gh=null;
     if(ob&&!RM){ gh=ob.cloneNode(true); gh.setAttribute('aria-hidden','true'); gh.style.cssText+=';display:block;position:absolute;left:0;top:0;width:'+ob.offsetWidth+'px;padding:'+getComputedStyle(ob).padding+';margin:0;pointer-events:none;animation:none';
       /* the promotion badge rides the card's right edge as it shrinks, instead of being cut off */
-      var gx=gh.querySelector('.estep'), bx=ob.querySelector('.estep'); if(gx&&bx){ var bs=getComputedStyle(bx); gx.style.cssText+=';right:auto;left:'+bx.offsetLeft+'px;top:'+bs.top+';animation:none'; gx.remove(); gb=gx; gb.style.right=(ob.offsetWidth-bx.offsetLeft-bx.offsetWidth)+'px'; gb.style.left='auto'; gb.style.position='absolute'; gb.style.margin='0'; } }
+      var oc=getComputedStyle(ob); ['display','gridTemplateColumns','gridTemplateRows','columnGap','alignItems'].forEach(function(k){ gh.style[k]=oc[k]; });
+      var gx=gh.querySelector('.estep'), bx=ob.querySelector('.estep'); if(gx&&bx){ gb=gx.cloneNode(true); gx.style.visibility='hidden'; gb.style.cssText+=';animation:none;top:'+(ob.offsetTop+bx.offsetTop)+'px'; gb.style.right=(ob.offsetWidth-bx.offsetLeft-bx.offsetWidth)+'px'; gb.style.left='auto'; gb.style.position='absolute'; gb.style.margin='0'; } }
     cur=i; it.forEach(function(e,n){ e.classList.toggle('on',n===cur); });
     if(gh){ if(getComputedStyle(oe).position==='static') oe.style.position='relative'; oe.appendChild(gh); gh.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gh.remove(); }; if(gb){ oe.appendChild(gb); gb.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gb.remove(); }; } }
     if(first) return;
