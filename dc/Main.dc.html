@@ -2481,6 +2481,8 @@ class Component extends DCLogic {
     var ov = document.createElement('div'); ov.className = 'pw-ov'; ov.innerHTML = PW_HTML;
     ov.style.left = '0px'; ov.style.top = root.scrollTop + 'px'; ov.style.width = root.clientWidth + 'px'; ov.style.height = root.clientHeight + 'px';
     root.appendChild(ov); this._pw = ov;
+    var pwFit = function () { ov.style.top = root.scrollTop + 'px'; ov.style.width = root.clientWidth + 'px'; ov.style.height = root.clientHeight + 'px'; };
+    var onRs = function () { pwFit(); setTimeout(pwFit, 120); }; window.addEventListener('resize', onRs);
     var ovY = root.style.overflowY; root.style.overflowY = 'hidden';
     var scrim = ov.querySelector('.pw-scrim'), card = ov.querySelector('.pw-card'), inp = ov.querySelector('input'), fld = ov.querySelector('.pw-fld');
     var OFF = mob ? 'translateY(calc(100% + 24px))' : 'translate(-50%,calc(-50% + 24px))', ON = mob ? 'none' : 'translate(-50%,-50%)';
@@ -2491,6 +2493,7 @@ class Component extends DCLogic {
     setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }, reduce ? 0 : 120);
     function done(after) {
       document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('resize', onRs);
       function end() { ov.remove(); self._pw = null; root.style.overflowY = ovY; if (after) after(); }
       if (reduce || !card.animate) { end(); return; }
       scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease', fill: 'forwards' });
@@ -2534,6 +2537,11 @@ class Component extends DCLogic {
     vp.innerHTML = CS_HTML; vp.scrollTop = 0;
     xp.style.left = '0px'; xp.style.top = st + 'px'; xp.style.width = W + 'px'; xp.style.height = H + 'px'; xp.style.borderRadius = '0px';
     xp.style.display = 'block';
+    /* keep the open case study filling the window if the window is resized */
+    if (this._csFit) window.removeEventListener('resize', this._csFit);
+    var csFit = function () { if (self._open == null || self._closing) return; xp.style.top = root.scrollTop + 'px'; xp.style.width = root.clientWidth + 'px'; xp.style.height = root.clientHeight + 'px'; };
+    this._csFit = function () { csFit(); setTimeout(csFit, 120); };
+    window.addEventListener('resize', this._csFit);
     this._rootOv = root.style.overflowY; if (root.scrollHeight > root.clientHeight) root.style.overflowY = 'hidden';
     c.style.visibility = 'hidden';
     var hero = vp.querySelector('.hero'), x = hero && hero.querySelector('.x');
@@ -2578,6 +2586,7 @@ class Component extends DCLogic {
     var i = this._open, xp = this._xp, self = this;
     if (i == null || !xp || this._closing) return;
     this._closing = true;
+    if (this._csFit) { window.removeEventListener('resize', this._csFit); this._csFit = null; }
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var vp = xp.querySelector('.cs-vp');
     if (this._csIo) { this._csIo.disconnect(); this._csIo = null; }
