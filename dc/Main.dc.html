@@ -1248,6 +1248,38 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .mob .ak.has-thread .ak-thread.scrolled{--ak-fade:64px}
 /* case study: photos inside image frames stay inside them while they drift */
 .xp .ph{overflow:hidden}
+
+/* password prompt for case studies */
+.pw-ov{position:absolute;z-index:70;font-family:'PolySans',system-ui,sans-serif;color:var(--text-default);-webkit-font-smoothing:antialiased}
+.pw-ov *{box-sizing:border-box}.pw-ov p{margin:0}
+.pw-scrim{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.t-dark .pw-scrim{background:rgba(0,0,0,.6)}
+.pw-card{position:absolute;left:50%;top:50%;width:480px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;padding:48px 40px 40px;border-radius:40px;background:var(--background-surface)}
+.mob .pw-card{left:12px;right:12px;top:auto;bottom:12px;width:auto;transform:none;padding:48px 24px 24px}
+.pw-x{position:absolute;top:24px;right:24px;width:40px;height:40px;border:0;padding:0;border-radius:999px;background:var(--background-surface-subtle);color:var(--text-default);display:grid;place-items:center;cursor:pointer}
+.mob .pw-x{top:16px;right:16px}
+.pw-x svg{transition:transform .3s cubic-bezier(.22,1,.36,1)}.pw-x:hover svg{transform:rotate(90deg)}
+.pw-ico{width:56px;height:56px;border-radius:999px;background:var(--background-surface-subtle);display:grid;place-items:center}
+.pw-ico svg{grid-area:1/1;transition:opacity .2s ease,transform .4s cubic-bezier(.22,1,.36,1)}
+.pw-ico .op{opacity:0;transform:scale(.6)}
+.pw-ov.ok .pw-ico .cl{opacity:0;transform:scale(.6)}.pw-ov.ok .pw-ico .op{opacity:1;transform:none}
+.pw-hd{display:flex;flex-direction:column;gap:8px}
+.pw-h{font-size:28px;line-height:36px;letter-spacing:-0.2px;font-weight:700}
+.pw-b{font-family:'PolySans Slim','PolySans',system-ui,sans-serif;font-size:16px;line-height:24px;color:var(--text-muted)}
+.pw-fm{width:100%;display:flex;flex-direction:column;gap:12px}
+.pw-fld{height:64px;display:flex;align-items:center;gap:12px;padding:0 8px 0 24px;border-radius:999px;background:var(--background-surface-subtle);cursor:text;transition:box-shadow .25s ease}
+.pw-fld:focus-within,.pw-ov.txt .pw-fld{box-shadow:0 0 0 1px var(--border-default)}
+.pw-fld input{flex:1 0 0;min-width:0;height:64px;border:0;padding:0;background:transparent;font:inherit;font-size:16px;line-height:24px;color:var(--text-default);outline:none;text-align:left}
+.pw-fld input::placeholder{color:var(--text-muted);opacity:1}
+.pw-go{width:48px;height:48px;flex-shrink:0;border:0;padding:0;border-radius:999px;background:var(--background-inverse);color:var(--text-on-inverse);display:grid;place-items:center;cursor:pointer;overflow:hidden;opacity:.3;transform:scale(.9);transition:opacity .25s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.pw-go svg{display:block;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.pw-ov.txt .pw-go{opacity:1;transform:scale(1)}.pw-ov.txt .pw-go svg{transform:rotate(90deg)}
+.pw-go:active{transform:scale(.94)!important}
+.pw-err{display:none;font-size:14px;line-height:20px}
+.pw-ov.bad .pw-err{display:block}
+.pw-ask{font-size:14px;line-height:20px;color:var(--text-muted)}
+.pw-ask a{color:var(--text-default);text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion: reduce){.pw-fld,.pw-go,.pw-go svg,.pw-ico svg{transition:none}}
 </style>
 </helmet>
 <div class="{{themeClass}}" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; min-height: 720px; overflow: hidden; background: var(--background-page)">
@@ -1601,7 +1633,7 @@ function runHome(h){
       erase(t1,function(){ type(t1,T1,20,function(){ t2.textContent=T2; at(400,function(){ sel(null); move(760,-80,700); }); at(1100,function(){ h.classList.remove('cameo'); busy=false; aib.classList.remove('busy'); }); }); }); }); }); });
   });
   $('.rp').addEventListener('click',function(e){ e.stopPropagation(); tipOn($('.rp')); play(); });
-  document.addEventListener('keydown',function(e){ if(!h.isConnected||!h.classList.contains('live')||!selEl) return; var a=document.activeElement; if(a&&a.isContentEditable) return; if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); del(); } });
+  document.addEventListener('keydown',function(e){ if(!h.isConnected||!h.classList.contains('live')||!selEl) return; var a=document.activeElement; if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName))) return; if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); del(); } });
   function pt(e){ var r=h.getBoundingClientRect(), k=r.width/h.offsetWidth||1; return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]; }
   function edit(el){ var t=el.classList.contains('ut')?el:el.firstElementChild; t.setAttribute('contenteditable','true'); setTimeout(function(){ t.focus(); var r=document.createRange(); r.selectNodeContents(t); r.collapse(false); var s=getSelection(); s.removeAllRanges(); s.addRange(r); },0); }
   var drag=null, path=null, frd=null, d='', pts=[], sm=[0,0];
@@ -1656,6 +1688,11 @@ function runE(h){ var it=[].slice.call(h.querySelectorAll('.ei')), list=h.queryS
   if(window.ResizeObserver){ try{ new ResizeObserver(function(){ fit(); }).observe(list); }catch(e){} }
   go(0);
 }
+/* Case study password: one password unlocks every case study, remembered on this device. A courtesy lock, not real security. */
+var PW_HASH = '2a8na2481yo', PW_KEY = 'lu-cs-unlock', pwOpen = false;
+function pwHash(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+function csUnlocked() { if (pwOpen) return true; try { if (window.localStorage.getItem(PW_KEY) === PW_HASH) { pwOpen = true; return true; } } catch (e) {} return false; }
+var PW_HTML = '<div class="pw-scrim"></div><div class="pw-card" role="dialog" aria-modal="true" aria-labelledby="pw-t"><button type="button" class="pw-x" aria-label="Close"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button><span class="pw-ico"><svg class="cl" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"></path></svg><svg class="op" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H96V56a32,32,0,0,1,32-32c15.37,0,29.2,11,32.16,25.59a8,8,0,0,0,15.68-3.18C171.32,24.15,151.2,8,128,8A48.05,48.05,0,0,0,80,56V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm0,128H48V96H208V208Z"></path></svg></span><div class="pw-hd"><p class="pw-h" id="pw-t">This case study is private</p><p class="pw-b">Enter the password once to see this and every other case study.</p></div><div class="pw-fm"><label class="pw-fld"><input type="password" name="password" autocomplete="current-password" placeholder="Password" aria-label="Password" aria-describedby="pw-e"><button type="button" class="pw-go" aria-label="Unlock"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"></path></svg></button></label><p class="pw-err" id="pw-e" role="alert">That password didn\u2019t work. Check it and try again.</p></div><p class="pw-ask">Need the password? <a href="#contact" class="pw-a">Ask me for it</a></p></div>';
 class Component extends DCLogic {
   refs() {
     if (!this._r) {
@@ -2436,9 +2473,58 @@ class Component extends DCLogic {
       ], { duration: reduce ? 0 : 680, delay: 0, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
     });
   }
+  askPw(i) {
+    var self = this, root = this._root, c = this._card[i];
+    if (!root || this._pw) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mob = root.classList.contains('mob');
+    var ov = document.createElement('div'); ov.className = 'pw-ov'; ov.innerHTML = PW_HTML;
+    ov.style.left = '0px'; ov.style.top = root.scrollTop + 'px'; ov.style.width = root.clientWidth + 'px'; ov.style.height = root.clientHeight + 'px';
+    root.appendChild(ov); this._pw = ov;
+    var ovY = root.style.overflowY; root.style.overflowY = 'hidden';
+    var scrim = ov.querySelector('.pw-scrim'), card = ov.querySelector('.pw-card'), inp = ov.querySelector('input'), fld = ov.querySelector('.pw-fld');
+    var OFF = mob ? 'translateY(calc(100% + 24px))' : 'translate(-50%,calc(-50% + 24px))', ON = mob ? 'none' : 'translate(-50%,-50%)';
+    if (!reduce && card.animate) {
+      scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease' });
+      card.animate([{ opacity: 0, transform: OFF }, { opacity: 1, transform: ON }], { duration: 800, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+    setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }, reduce ? 0 : 120);
+    function done(after) {
+      document.removeEventListener('keydown', onKey, true);
+      function end() { ov.remove(); self._pw = null; root.style.overflowY = ovY; if (after) after(); }
+      if (reduce || !card.animate) { end(); return; }
+      scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease', fill: 'forwards' });
+      card.animate([{ opacity: 1, transform: ON }, { opacity: 0, transform: OFF }], { duration: 450, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = end;
+    }
+    function close() { done(function () { if (c && c.focus) try { c.focus({ preventScroll: true }); } catch (e) {} }); }
+    function submit() {
+      if (pwHash('lu-portfolio:' + inp.value.trim().toLowerCase()) === PW_HASH) {
+        pwOpen = true; try { window.localStorage.setItem(PW_KEY, PW_HASH); } catch (e) {}
+        ov.classList.remove('bad'); ov.classList.add('ok');
+        setTimeout(function () { done(function () { self.openCard(i); }); }, reduce ? 0 : 360);
+      } else {
+        ov.classList.add('bad');
+        if (!reduce && fld.animate) fld.animate([{ transform: 'none' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 400, easing: 'ease-out' });
+        inp.select();
+      }
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') { var f = [].slice.call(card.querySelectorAll('button, input, a')); var a = f.indexOf(document.activeElement);
+        if (e.shiftKey && a <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+    }
+    document.addEventListener('keydown', onKey, true);
+    inp.addEventListener('input', function () { ov.classList.toggle('txt', !!inp.value); ov.classList.remove('bad'); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    ov.querySelector('.pw-go').addEventListener('click', submit);
+    ov.querySelector('.pw-x').addEventListener('click', close);
+    scrim.addEventListener('click', close);
+    ov.querySelector('.pw-a').addEventListener('click', function (e) { e.preventDefault(); done(function () { var v = self.renderVals(); if (v && v.toggleContact) v.toggleContact(); }); });
+  }
   openCard(i) {
     var c = this._card[i], img = this._img[i], xp = this._xp, root = this._root, self = this;
     if (!c || !img || !xp || !root || this._open != null) return;
+    if (SCREEN !== 'card' && !csUnlocked()) { this.askPw(i); return; }
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var vp = xp.querySelector('.cs-vp'); if (!vp) return;
     this.freeze(i);
