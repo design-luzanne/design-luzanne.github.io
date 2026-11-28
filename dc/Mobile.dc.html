@@ -1245,7 +1245,8 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* mobile: the top nav stays put while the page scrolls */
 .mob div:has(> nav.fd0){display:contents!important}
 .mob nav.fd0{position:sticky;top:16px;z-index:30}
-.mob nav.fd0{box-shadow:0 4px 24px color-mix(in srgb,var(--effect-shadow) 50%,transparent)}
+.mob nav.fd0{box-shadow:0 4px 24px transparent;transition:box-shadow .4s ease}
+.mob.is-scrolled nav.fd0{box-shadow:0 4px 24px color-mix(in srgb,var(--effect-shadow) 50%,transparent)}
 /* mobile Ask me: once the chat starts, the card fills exactly the screen under the nav, so the field is always in view */
 .mob div:has(> div > nav.fd0):has(.ak.has-thread){height:100%;min-height:0!important;padding-bottom:16px!important}
 .mob section.fd2:has(.ak.has-thread){height:auto!important;flex:1 0 0!important;min-height:320px!important}
@@ -1770,6 +1771,7 @@ class Component extends DCLogic {
     };
     this._onScroll = function () {
       if (Math.abs(el.scrollTop - self._cur) > 2) { self._cur = self._target = el.scrollTop; }
+      el.classList.toggle('is-scrolled', el.scrollTop > 4);
     };
     el.addEventListener('wheel', this._onWheel, { passive: false });
     el.addEventListener('scroll', this._onScroll, { passive: true });
@@ -2397,11 +2399,14 @@ class Component extends DCLogic {
     var D = reduce ? 0 : 860, ease = 'cubic-bezier(.22,1,.36,1)';
     var clip = function (q, r) { return 'inset(' + q.y.toFixed(1) + 'px ' + (W - q.x - q.w).toFixed(1) + 'px ' + (H - q.y - q.h).toFixed(1) + 'px ' + q.x.toFixed(1) + 'px round ' + r + 'px)'; };
     var k = from.w / iw;
-    var t0 = 'translate(' + (from.x - hr.x - ib.x).toFixed(2) + 'px,' + (from.y - hr.y - ib.y).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+    /* mobile: the case study starts lined up with the card and rises into place, so a card lower down opens as cleanly as the first */
+    var dy = root.classList.contains('mob') ? Math.round(a.y - hr.y) : 0;
+    var t0 = 'translate(' + (from.x - hr.x - ib.x).toFixed(2) + 'px,' + (from.y - hr.y - ib.y - dy).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
     this._anims = [
       xp.animate([{ clipPath: clip(a, 40) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: D, easing: ease, fill: 'forwards' }),
       ci.animate([{ transform: t0 }, { transform: 'translate(0px,0px) scale(1)' }], { duration: D, easing: ease, fill: 'forwards' })
     ];
+    if (dy) this._anims.push(vp.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0px)' }], { duration: D, easing: ease }));
     if (x) x.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: reduce ? 0 : 300, delay: reduce ? 0 : D * .55, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
     this.bgOut(reduce);
     this._csIo = csRun(vp, Date.now());
