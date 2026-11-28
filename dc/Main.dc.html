@@ -1182,6 +1182,13 @@ section.fd2:not(:has(form.cf)) .toast{display:none!important}
 .hx.live.min .mini{visibility:visible;transition:opacity .6s ease .2s,transform .9s cubic-bezier(.16,1,.3,1) .2s,visibility 0s}
 section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opacity .25s ease}
 .hx.done .skip,.hx.live .skip{visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+/* Ask me: the memoji rises in from below with the greeting, same timing, staying a clean circle */
+@keyframes ak-me-rise{0%{opacity:0;transform:translateY(64px)}55%{opacity:1}100%{opacity:1;transform:none}}
+.ak-thread .ak-me{animation:ak-me-rise 1000ms cubic-bezier(.22,1,.36,1) both!important}
+@media (prefers-reduced-motion: reduce){.ak-thread .ak-me{animation:none!important}}
+/* What I bring: copy never closer than 48 to the chapter list */
+.stg-a .txt{max-width:calc(100% - var(--idx-w,0px) - 48px)}.stg-a .ch{max-width:100%}
+.mob .stg-a .txt,.mob .stg-a .ch{max-width:none}
 </style>
 </helmet>
 <div class="{{themeClass}}" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; min-height: 720px; overflow: hidden; background: var(--background-page)">
@@ -2063,7 +2070,7 @@ class Component extends DCLogic {
     st._cards = function (k) {
       var on = null; hws.forEach(function (h) { var a = h.classList.contains(CARDS[k]); h.classList.toggle('act', a); if (a) on = h; });
       if (on) { var hh = on.querySelector('.hud').offsetHeight, chE = st.querySelector('.ch[data-i="' + k + '"]'), tE = st.querySelector('.txt'), GAP = 72;
-        if (chE && tE && area) { var tp = Math.max(0, Math.round((st.clientHeight - (hh + GAP + chE.offsetHeight)) / 2)); var first = !st._placed; if (first) { area.style.transition = 'none'; tE.style.transition = 'none'; } tE.style.top = tp + 'px'; area.style.top = (tp + chE.offsetHeight + GAP) + 'px'; /* copy first, then the card, like Experience */ if (first) { void area.offsetWidth; area.style.transition = ''; tE.style.transition = ''; st._placed = true; st.classList.add('placed', 'first'); setTimeout(function () { st.classList.remove('first'); }, 1200); } } }
+        if (chE && tE && area) { var ixE = st.querySelector('.idx'); if (ixE) st.style.setProperty('--idx-w', ixE.offsetWidth + 'px'); var tp = 0; /* top-aligned, so the headline sits where Experience's does */ var first = !st._placed; if (first) { area.style.transition = 'none'; tE.style.transition = 'none'; } tE.style.top = tp + 'px'; area.style.top = (tp + chE.offsetHeight + GAP) + 'px'; /* copy first, then the card, like Experience */ if (first) { void area.offsetWidth; area.style.transition = ''; tE.style.transition = ''; st._placed = true; st.classList.add('placed', 'first'); setTimeout(function () { st.classList.remove('first'); }, 1200); } } }
       if (on && shell) { var hd = on.querySelector('.hud'); if (FIX >= 0) shell.style.transition = 'none'; shell.style.height = hd.offsetHeight + 'px'; if (FIX >= 0) { void shell.offsetWidth; shell.style.transition = ''; } }
     };
     if (area && shell) area.addEventListener('mousemove', function (e) { var r = shell.getBoundingClientRect(); shell.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); shell.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); });
