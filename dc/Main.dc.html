@@ -1989,8 +1989,12 @@ class Component extends DCLogic {
           var E = 'cubic-bezier(.22,1,.36,1)', s = C.fwd ? 1 : -1, gh = C.gh, D = C.D;
           var y = function (v, sc) { return 'translate3d(0,' + v + 'px,0)' + (sc ? ' scale(' + sc + ')' : ''); };
           var recede = function (el, i, blur) { if (!el) return null; return el.animate([{ transform: y(0), opacity: 1, filter: blur ? 'blur(0px)' : 'none' }, { opacity: 0, filter: blur ? 'blur(16px)' : 'none', offset: .6 }, { transform: y(-s * 32, .96), opacity: 0, filter: blur ? 'blur(16px)' : 'none' }], { duration: 820, delay: 30 * i, easing: E, fill: 'forwards' }); };
-          var a1 = recede(gh.querySelector('.car-txt'), 0, true), a2 = recede(gh.querySelector('.car-area'), 1, false);
-          var last = a2 || a1; if (last) last.onfinish = function () { gh.remove(); }; else gh.remove();
+          var gt = gh.querySelector('.car-txt'), a1 = null, ga = gh.querySelector('.car-area'), a2 = ga ? ga.animate([{ transform: y(0), opacity: 1 }, { opacity: 0, offset: .3 }, { transform: y(-s * 64, .96), opacity: 0 }], { duration: 860, delay: 60, easing: E, fill: 'forwards' }) : null;
+          // the words leave the way the next ones arrive, in reverse, with parallax: the headline lifts furthest (160px), the copy 112px 30ms behind, the card 64px 60ms behind.
+          // The words smear in the direction of travel (stretched 12% tall, anchored at the trailing edge) and dissolve into a 16px blur
+          if (gt) { var lift = function (el, dist, d, t) { if (!el) return null; el.style.transformOrigin = C.fwd ? '0 100%' : '0 0'; return el.animate([{ transform: y(0), opacity: 1, filter: 'blur(0px)' }, { filter: 'blur(16px)', offset: .45 }, { opacity: 0, offset: .7 }, { transform: y(-s * dist) + ' scale(1.02,1.12)', opacity: 0, filter: 'blur(16px)' }], { duration: t, delay: d, easing: E, fill: 'forwards' }); };
+            a1 = lift(gt.querySelector('h3'), 160, 0, 900); lift(gt.querySelector('p'), 112, 30, 880); }
+          var last = (a1 && a2) ? (a1.effect.getComputedTiming().endTime > a2.effect.getComputedTiming().endTime ? a1 : a2) : (a2 || a1); if (last) last.onfinish = function () { gh.remove(); }; else gh.remove();
           var from = s * D, parts = [[st.querySelector('.txt'), old && old.querySelector('.car-txt'), 1100, 0], [st.querySelector('.area'), old && old.querySelector('.car-area'), 960, 70]];
           parts.forEach(function (p, i) {
             var txt = i === 0;
