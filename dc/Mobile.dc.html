@@ -1978,8 +1978,7 @@ class Component extends DCLogic {
       // a conversation from earlier is still here when you come back
       var CH = window.__luChat; if (!CH) { try { CH = window.__luChat = JSON.parse(sessionStorage.getItem('lu-chat') || '[]'); } catch (e) { CH = window.__luChat = []; } }
       if (CH.length) { g.classList.add('done'); CH.forEach(function (m) { var qe = document.createElement('div'); qe.className = 'ak-q'; qe.textContent = m.q; th.appendChild(qe); var ae = document.createElement('div'); ae.className = 'ak-a'; ae.textContent = m.a; th.appendChild(ae); }); f.classList.add('has-thread'); requestAnimationFrame(function () { th.scrollTop = th.scrollHeight; }); return; }
-      // the greeting arrives whole and rises in with the rest of the view, like What I bring and Experience
-      g.classList.add('done', 'arrive'); return;
+      // the greeting writes itself in: three dots pulse, then each word fades up 6px out of a 4px blur, 90ms apart (Greeting in the design system's Motion page)
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { g.classList.add('done'); return; }
       setTimeout(function () {
         g.classList.add('typing');
