@@ -1893,6 +1893,7 @@ class Component extends DCLogic {
     this._onWheel = function (e) {
       if (self._reduce) return;
       if (e.target && e.target.closest && e.target.closest('.has-thread .ak-thread')) return;
+      if (self._open != null || self._pw || (e.target && e.target.closest && e.target.closest('.xp, .pw-ov'))) return; /* an open case study or the password prompt scrolls on its own */
       e.preventDefault();
       var max = el.scrollHeight - el.clientHeight;
       if (el.classList && el.classList.contains('m-open')) return; self._target = Math.max(0, Math.min(max, self._target + e.deltaY));
