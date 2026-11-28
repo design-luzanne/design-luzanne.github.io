@@ -1889,7 +1889,18 @@ class Component extends DCLogic {
     var run = function () {
       var h = self._hero, f = h && h.querySelector('.ak'), th = f && f.querySelector('.ak-thread');
       if (!th) return setTimeout(run, 0);
-      if (th.children.length) return;
+      // every element of Ask me rises in when you arrive, like the other views: lu-rise, ease-soft, 35ms apart, the first travelling furthest
+      var RISE = function (els, k0) {
+        if (typeof SCREEN !== 'undefined' && SCREEN !== 'live') return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var DI = [88, 64, 48, 44, 40, 36, 32, 28, 24, 20], DU = [1100, 1000, 960, 940, 920, 900, 880, 870, 860, 860];
+        els.filter(function (el) { return el && el.getClientRects().length > 0; }).forEach(function (el, n) {
+          var i = Math.min((k0 || 0) + n, 9);
+          try { el.animate([{ opacity: 0, transform: 'translateY(' + DI[i] + 'px)', filter: 'blur(6px)' }, { offset: .55, opacity: 1, filter: 'blur(0px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], { duration: DU[i], delay: 35 * Math.min((k0 || 0) + n, 10), easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); } catch (e) {}
+        });
+      };
+      var fieldEl = f.querySelector('[data-k="field"]'), sugEls = [].slice.call(f.querySelectorAll('[data-k="s0"], [data-k="s1"], [data-k="s2"]'));
+      if (th.children.length) { requestAnimationFrame(function () { RISE([].slice.call(th.children).concat(f.classList.contains('has-thread') ? [] : sugEls, [fieldEl]), 0); }); return; }
       var me = document.createElement('div'); me.className = 'ak-me'; me.innerHTML = '<img src="/_blob/e9d0ca9f927936c7bd5bbad01605cb40" alt="Luzanne">'; th.appendChild(me);
       var g = document.createElement('div'); g.className = 'ak-a ak-hello'; th.appendChild(g);
       var text = "Go on. Ask me anything. Pixels, payments, or plants.", words = text.split(' ');
@@ -1898,7 +1909,8 @@ class Component extends DCLogic {
       g.innerHTML = '<span class="ak-dots" aria-hidden="true"><i></i><i></i><i></i></span>' + words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + '</span>'; }).join(' ');
       // a conversation from earlier is still here when you come back
       var CH = window.__luChat; if (!CH) { try { CH = window.__luChat = JSON.parse(sessionStorage.getItem('lu-chat') || '[]'); } catch (e) { CH = window.__luChat = []; } }
-      if (CH.length) { g.classList.add('done'); CH.forEach(function (m) { var qe = document.createElement('div'); qe.className = 'ak-q'; qe.textContent = m.q; th.appendChild(qe); var ae = document.createElement('div'); ae.className = 'ak-a'; ae.textContent = m.a; th.appendChild(ae); }); f.classList.add('has-thread'); requestAnimationFrame(function () { th.scrollTop = th.scrollHeight; }); return; }
+      if (CH.length) { g.classList.add('done'); CH.forEach(function (m) { var qe = document.createElement('div'); qe.className = 'ak-q'; qe.textContent = m.q; th.appendChild(qe); var ae = document.createElement('div'); ae.className = 'ak-a'; ae.textContent = m.a; th.appendChild(ae); }); f.classList.add('has-thread'); requestAnimationFrame(function () { th.scrollTop = th.scrollHeight; RISE([].slice.call(th.children).concat([fieldEl]), 0); }); return; }
+      requestAnimationFrame(function () { RISE(sugEls.concat([fieldEl]), 2); });
       // the greeting writes itself in: three dots pulse, then each word fades up 6px out of a 4px blur, 90ms apart (Greeting in the design system's Motion page)
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { g.classList.add('done'); return; }
       setTimeout(function () {
