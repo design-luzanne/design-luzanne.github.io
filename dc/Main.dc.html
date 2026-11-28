@@ -1729,7 +1729,7 @@ class Component extends DCLogic {
           var k = card._n, a = Math.abs(k);
           card.style.transformOrigin = '50% ' + (k < 0 ? '100%' : '0%');
           card.style.transform = 'perspective(1100px) rotateX(' + (-k * 18).toFixed(2) + 'deg) scale(' + (1 - a * 0.07).toFixed(4) + ')';
-          card.style.opacity = (1 - a * 0.35).toFixed(3);
+          /* no fade on the side cards: they stay full colour, only the gentle curve remains */
         }
       }
     }
@@ -2273,8 +2273,8 @@ class Component extends DCLogic {
     // each part recedes into depth with a little drift away from the card
     return [
       [this._nav, 'translateY(-16px) scale(.96)'],
-      [this._hero, 'translateX(-24px) scale(.94)'],
-      [(this._sc && this._xp && this._sc.contains(this._xp)) ? this._root.querySelector('.side') : this._sc, 'none'] /* the project cards only fade, so the card you closed is never shown smaller */
+      [this._hero, 'translateX(-24px) scale(.94)']
+      /* the project cards stay put and full colour: the case study simply goes over them */ /* the project cards only fade, so the card you closed is never shown smaller */
     ].filter(function (p) { return p[0] && p[0].animate; });
   }
   bgOut(reduce) {
@@ -2371,7 +2371,7 @@ class Component extends DCLogic {
       }
       var an = xp.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clip(a, 40) }], { duration: D, easing: ease, fill: 'forwards' });
       an.onfinish = function () {
-        if (c) c.style.visibility = '';
+        if (c) { c._n = 0; c.style.opacity = ''; c.style.visibility = ''; } /* lands flat and full colour, then eases into its curve */
         xp.style.display = 'none';
         xp.getAnimations({ subtree: true }).forEach(function (x) { x.cancel(); });
         vp.innerHTML = '';
