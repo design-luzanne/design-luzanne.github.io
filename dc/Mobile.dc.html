@@ -1353,6 +1353,9 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .pw-ask{font-size:14px;line-height:20px;color:var(--text-muted)}
 .pw-ask a{color:var(--text-default);text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion: reduce){.pw-fld,.pw-go,.pw-go svg,.pw-ico svg{transition:none}}
+
+/* no grey square when tapping on phones and tablets */
+*{-webkit-tap-highlight-color:transparent}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
