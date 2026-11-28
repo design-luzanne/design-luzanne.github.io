@@ -1189,7 +1189,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* What I bring: copy never closer than 48 to the chapter list */
 .stg-a .txt{max-width:calc(100% - var(--idx-w,0px) - 48px)}.stg-a .ch{max-width:100%}
 .mob .stg-a .txt,.mob .stg-a .ch{max-width:none}
-/* What I bring desktop carousel: the next chapter stays hidden; on change it glides up into place as the current one glides away. Transform and opacity only, no blur, so it stays smooth */
+/* What I bring desktop carousel: the next chapter stays hidden; on change the current one Recedes and the next Rises in (the shared Recede and Rise motion) */
 .stg-a.car{clip-path:inset(-64px -2000px -64px -2000px)}
 .stg-a.car .ch{transition:none!important}
 .stg-a.car .ch:not(.car-txt .ch){transform:none!important}
@@ -1951,7 +1951,7 @@ class Component extends DCLogic {
       clearTimeout(timer); st.classList.remove('paused'); tStart = Date.now(); if (FIX < 0) timer = setTimeout(function () { set(cur + 1); }, DUR);
     };
     st.style.setProperty('--dur', DUR + 'ms');
-    // Desktop vertical carousel: the next chapter stays hidden below; on change the current one glides up and away while the next glides up into place (transform and opacity only, so it stays smooth)
+    // Desktop vertical carousel: the next chapter stays hidden; on change the current one Recedes and the next Rises in, like every other view
     if (!st.closest('.mob') && st.classList.contains('stg-a')) (function () {
       st.classList.add('car');
       var NAMES = ['hw-craft', 'hw-cx', 'hw-sys', 'hw-team', 'hw-range'], GAPC = 72, GAPP = 64;
@@ -1968,7 +1968,7 @@ class Component extends DCLogic {
         return g;
       };
       var bottomOf = function () { var area = st.querySelector('.area'), sh = st.querySelector('.area .shell'); return (parseFloat(area.style.top) || 0) + (parseFloat(sh.style.height) || sh.offsetHeight) + GAPP; };
-      st._carT = 1000;
+      st._carT = 1250;
       st._car = {
         before: function (prev, nxt) {
           if (reduce || FIX >= 0 || !st._placed || st.classList.contains('first')) return null;
@@ -1977,10 +1977,18 @@ class Component extends DCLogic {
         },
         after: function (k, C) {
           if (!C) return;
-          var E = 'cubic-bezier(.33,1,.68,1)', T = st._carT, s = C.fwd ? 1 : -1, D = C.D;
-          var y = function (v) { return 'translate3d(0,' + v.toFixed(1) + 'px,0)'; };
-          C.gh.animate([{ transform: y(0), opacity: 1 }, { transform: y(-s * D * .5), opacity: 0, offset: .5 }, { transform: y(-s * D), opacity: 0 }], { duration: T, easing: E, fill: 'forwards' }).onfinish = function () { C.gh.remove(); };
-          [st.querySelector('.txt'), st.querySelector('.area')].forEach(function (el) { if (el) el.animate([{ transform: y(s * D), opacity: 0 }, { transform: y(s * D * .6), opacity: 0, offset: .4 }, { transform: y(0), opacity: 1 }], { duration: T, easing: E }); });
+          // Same language as the rest of the site: the outgoing chapter Recedes (820ms ease-soft, scales to .96, drifts 32px away, blurs and fades, 30ms stagger);
+          // 220ms later the new one Rises like Contact and Ask me (ease-soft, 35ms stagger, the headline travels furthest: 88px, then 64, then 48; fades in from a 6px blur)
+          var E = 'cubic-bezier(.22,1,.36,1)', s = C.fwd ? 1 : -1, gh = C.gh;
+          var y = function (v, sc) { return 'translate3d(0,' + v + 'px,0)' + (sc ? ' scale(' + sc + ')' : ''); };
+          var recede = function (el, i, blur) { if (!el) return null; return el.animate([{ transform: y(0), opacity: 1, filter: blur ? 'blur(0px)' : 'none' }, { opacity: 0, filter: blur ? 'blur(12px)' : 'none', offset: .6 }, { transform: y(-s * 32, .96), opacity: 0, filter: blur ? 'blur(12px)' : 'none' }], { duration: 820, delay: 30 * i, easing: E, fill: 'forwards' }); };
+          var a1 = recede(gh.querySelector('.car-txt'), 0, true), a2 = recede(gh.querySelector('.car-area'), 1, false);
+          var last = a2 || a1; if (last) last.onfinish = function () { gh.remove(); }; else gh.remove();
+          var c = st.querySelector('.ch[data-i="' + k + '"]');
+          var rise = function (el, ry, t, d, blur) { if (!el) return; el.animate([{ transform: y(s * ry), opacity: 0, filter: blur ? 'blur(6px)' : 'none' }, { opacity: 1, filter: blur ? 'blur(0px)' : 'none', offset: .55 }, { transform: y(0), opacity: 1, filter: blur ? 'blur(0px)' : 'none' }], { duration: t, delay: 220 + d, easing: E, fill: 'backwards' }); };
+          rise(c && c.querySelector('h3'), 88, 1100, 0, true);
+          rise(c && c.querySelector('p'), 64, 1000, 35, true);
+          rise(st.querySelector('.area'), 48, 960, 70, false);
         }
       };
     })();
