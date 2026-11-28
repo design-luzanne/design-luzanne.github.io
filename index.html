@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Luzanne · Product Design</title>
 <meta name="description" content="Luzanne, Head of Product Design. Clear, considered products for high-trust moments.">
@@ -82,7 +83,34 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
       fit(); mount(src, view); if (current && view) settle();
     });
   }
-  show(null);
+  // each section has its own address: luzanne.design/experience, /what-i-bring, /ask-me, /contact
+  var SLUG = { exp: 'experience', bring: 'what-i-bring', ask: 'ask-me', contact: 'contact' };
+  var TITLE = { exp: 'Experience', bring: 'What I bring', ask: 'Ask me', contact: 'Contact' };
+  var BASE_TITLE = 'Luzanne \u00b7 Product Design';
+  function panelFromPath() { var seg = location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0]; for (var k in SLUG) if (SLUG[k] === seg) return k; return null; }
+  function pathFor(p) { return p ? '/' + SLUG[p] : '/'; }
+  function setTitle(p) { document.title = p ? TITLE[p] + ' \u00b7 Luzanne' : BASE_TITLE; }
+  var routed = panelFromPath(), lastPanel = routed, syncing = false;
+  setTitle(routed);
+  if (routed && location.pathname !== pathFor(routed)) history.replaceState({ panel: routed }, '', pathFor(routed));
+  show(routed ? { panel: routed } : null);
+  // keep the address in step with the open section, and let back and forward move between sections
+  setInterval(function () {
+    if (syncing || !window.__dc) return;
+    var p = snapshot().panel;
+    if (p === lastPanel) return;
+    lastPanel = p; setTitle(p);
+    if (location.pathname !== pathFor(p)) history.pushState({ panel: p }, '', pathFor(p));
+  }, 150);
+  window.addEventListener('popstate', function () {
+    var target = panelFromPath(), c = window.__dc; if (!c) return;
+    var now = snapshot().panel; if (target === now) return;
+    syncing = true; lastPanel = target; setTitle(target);
+    var v = c.renderVals();
+    if (target) { if (v[PANELS[target]]) v[PANELS[target]](); }
+    else if (now && v[PANELS[now]]) v[PANELS[now]]();
+    setTimeout(function () { syncing = false; }, 300);
+  });
   // crossing between mobile and desktop swaps the layout in place (once the resize settles) and keeps you where you were
   var swapT = 0;
   window.addEventListener('resize', function () {
