@@ -1241,6 +1241,11 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* Ask me: the thread reaches 24 past each side (16 on mobile) with matching padding, so blurred words rising in are never clipped; nothing moves */
 .ak-thread{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}
 .mob .ak-thread{margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}
+/* Ask me: the fade at the top of the chat only shows once it has scrolled, and eases in over 80 (64 on mobile) on a soft curve instead of a hard 32 edge */
+@property --ak-fade{syntax:'<length>';inherits:false;initial-value:0px}
+.ak-thread,.mob .ak.has-thread .ak-thread{--ak-fade:0px;transition:--ak-fade .45s ease;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,.06) calc(var(--ak-fade) * .2),rgba(0,0,0,.25) calc(var(--ak-fade) * .4),rgba(0,0,0,.6) calc(var(--ak-fade) * .6),rgba(0,0,0,.88) calc(var(--ak-fade) * .8),#000 var(--ak-fade));mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,.06) calc(var(--ak-fade) * .2),rgba(0,0,0,.25) calc(var(--ak-fade) * .4),rgba(0,0,0,.6) calc(var(--ak-fade) * .6),rgba(0,0,0,.88) calc(var(--ak-fade) * .8),#000 var(--ak-fade))}
+.ak-thread.scrolled,.mob .ak.has-thread .ak-thread.scrolled{--ak-fade:80px}
+.mob .ak.has-thread .ak-thread.scrolled{--ak-fade:64px}
 </style>
 </helmet>
 <div class="{{themeClass}}" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; min-height: 720px; overflow: hidden; background: var(--background-page)">
@@ -1882,6 +1887,7 @@ class Component extends DCLogic {
     var run = function () {
       var h = self._hero, f = h && h.querySelector('.ak'), th = f && f.querySelector('.ak-thread');
       if (!th) return setTimeout(run, 0);
+      if (!th._fd) { th._fd = 1; var fadeUpd = function () { th.classList.toggle('scrolled', th.scrollTop > 2); }; th.addEventListener('scroll', fadeUpd, { passive: true }); requestAnimationFrame(fadeUpd); }
       // every element of Ask me rises in when you arrive, like the other views: lu-rise, ease-soft, 35ms apart, the first travelling furthest
       var RISE = function (els, k0) {
         if (typeof SCREEN !== 'undefined' && SCREEN !== 'live') return;
