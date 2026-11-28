@@ -1311,6 +1311,9 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .xp .cs-top:focus-visible{outline:2px solid var(--background-accent);outline-offset:4px}
 .mob .xp .cs-top{right:16px;bottom:16px}
 @media (prefers-reduced-motion: reduce){.xp .cs-top,.xp .cs-top svg{transition:none}}
+/* Ask me: the thread reaches 24 past each side (16 on mobile) with matching padding, so blurred words rising in are never clipped; nothing moves */
+.ak-thread{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}
+.mob .ak-thread{margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
