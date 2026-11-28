@@ -2274,7 +2274,7 @@ class Component extends DCLogic {
     return [
       [this._nav, 'translateY(-16px) scale(.96)'],
       [this._hero, 'translateX(-24px) scale(.94)'],
-      [(this._sc && this._xp && this._sc.contains(this._xp)) ? this._root.querySelector('.side') : this._sc, 'translateX(32px) scale(.94)']
+      [(this._sc && this._xp && this._sc.contains(this._xp)) ? this._root.querySelector('.side') : this._sc, 'none'] /* the project cards only fade, so the card you closed is never shown smaller */
     ].filter(function (p) { return p[0] && p[0].animate; });
   }
   bgOut(reduce) {
@@ -2295,7 +2295,7 @@ class Component extends DCLogic {
         { opacity: 0, transform: p[1], filter: 'blur(12px)' },
         { opacity: .6, filter: 'blur(4px)', offset: .45 },
         { opacity: 1, transform: 'none', filter: 'blur(0px)' }
-      ], { duration: reduce ? 0 : 900, delay: reduce ? 0 : 220 + (last - n) * 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      ], { duration: reduce ? 0 : 680, delay: 0, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
     });
   }
   openCard(i) {
@@ -2326,11 +2326,15 @@ class Component extends DCLogic {
     var D = reduce ? 0 : 860, ease = 'cubic-bezier(.22,1,.36,1)';
     var clip = function (q, r) { return 'inset(' + q.y.toFixed(1) + 'px ' + (W - q.x - q.w).toFixed(1) + 'px ' + (H - q.y - q.h).toFixed(1) + 'px ' + q.x.toFixed(1) + 'px round ' + r + 'px)'; };
     var k = from.w / iw;
-    var t0 = 'translate(' + (from.x - hr.x - ib.x).toFixed(2) + 'px,' + (from.y - hr.y - ib.y).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+    /* every card opens like the first: the case study starts lined up with the card, the same height, and grows over everything */
+    var dy = Math.round(a.y - hr.y);
+    var t0 = 'translate(' + (from.x - hr.x - ib.x).toFixed(2) + 'px,' + (from.y - hr.y - ib.y - dy).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
     this._anims = [
       xp.animate([{ clipPath: clip(a, 40) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: D, easing: ease, fill: 'forwards' }),
-      ci.animate([{ transform: t0 }, { transform: 'translate(0px,0px) scale(1)' }], { duration: D, easing: ease, fill: 'forwards' })
+      ci.animate([{ transform: t0 }, { transform: 'translate(0px,0px) scale(1)' }], { duration: D, easing: ease, fill: 'forwards' }),
+      hero.animate([{ height: a.h + 'px' }, { height: hh + 'px' }], { duration: D, easing: ease })
     ];
+    if (dy) this._anims.push(vp.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0px)' }], { duration: D, easing: ease }));
     if (x) x.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: reduce ? 0 : 300, delay: reduce ? 0 : D * .55, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
     this.bgOut(reduce);
     this._csIo = csRun(vp, Date.now());
@@ -2356,16 +2360,20 @@ class Component extends DCLogic {
       var fade = [].slice.call(vp.querySelectorAll('.pg > :not(.hero), .hero .x'));
       fade.forEach(function (el) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 0 : 260, easing: 'ease-out', fill: 'forwards' }); });
       self.bgIn(reduce);
+      /* the page never moves: the case study slides to wherever the card is, shrinks to its exact size and lands in it */
+      var dyc = hero ? Math.round(a.y - self.rel(hero).y) : 0;
+      if (dyc) vp.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(' + dyc + 'px)' }], { duration: D, easing: ease, fill: 'forwards' });
+      if (hero) hero.animate([{ height: hero.offsetHeight + 'px' }, { height: a.h + 'px' }], { duration: D, easing: ease, fill: 'forwards' });
       if (ci && to) {
         var hr = self.rel(hero), iw = ci.offsetWidth || 1;
-        var t1 = 'translate(' + (to.x - hr.x - ci.offsetLeft).toFixed(2) + 'px,' + (to.y - hr.y - ci.offsetTop).toFixed(2) + 'px) scale(' + (to.w / iw).toFixed(4) + ')';
+        var t1 = 'translate(' + (to.x - hr.x - ci.offsetLeft).toFixed(2) + 'px,' + (to.y - hr.y - ci.offsetTop - dyc).toFixed(2) + 'px) scale(' + (to.w / iw).toFixed(4) + ')';
         ci.animate([{ transform: 'translate(0px,0px) scale(1)' }, { transform: t1 }], { duration: D, easing: ease, fill: 'forwards' });
       }
       var an = xp.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clip(a, 40) }], { duration: D, easing: ease, fill: 'forwards' });
       an.onfinish = function () {
         if (c) c.style.visibility = '';
         xp.style.display = 'none';
-        xp.getAnimations().forEach(function (x) { x.cancel(); });
+        xp.getAnimations({ subtree: true }).forEach(function (x) { x.cancel(); });
         vp.innerHTML = '';
         if (root) root.style.overflowY = self._rootOv || '';
         self.unfreeze(i);
