@@ -72,7 +72,7 @@ a{color:inherit}a:hover{color:inherit}
 @keyframes fx-drift{0%{transform:scale(1.04) translate3d(0,0,0)}50%{transform:scale(1.1) translate3d(-1.6%,-1.2%,0)}100%{transform:scale(1.06) translate3d(1.2%,-2%,0)}}
 .side .card:hover .cimg{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){.side .card .cimg{animation:none}}
-.ak-hello{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-0.2px;max-width:420px}
+.ak-hello{font-size:40px;line-height:48px;font-weight:700;letter-spacing:-0.2px;max-width:512px}
 .br-head{margin:0;font-size:40px;line-height:48px;font-weight:700;letter-spacing:-0.2px;color:var(--text-default);white-space:nowrap}
 .br-intro{margin:12px 0 0;max-width:520px;font-size:16px;line-height:24px;color:var(--text-muted)}
 .br-row{flex:1 0 0;min-height:0;margin:32px -80px 0;padding:0 80px;display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 80px;scrollbar-width:none;scroll-behavior:smooth}
@@ -2063,7 +2063,7 @@ class Component extends DCLogic {
     st._cards = function (k) {
       var on = null; hws.forEach(function (h) { var a = h.classList.contains(CARDS[k]); h.classList.toggle('act', a); if (a) on = h; });
       if (on) { var hh = on.querySelector('.hud').offsetHeight, chE = st.querySelector('.ch[data-i="' + k + '"]'), tE = st.querySelector('.txt'), GAP = 72;
-        if (chE && tE && area) { var tp = Math.max(0, Math.round((st.clientHeight - (hh + GAP + chE.offsetHeight)) / 2)); var first = !st._placed; if (first) { area.style.transition = 'none'; tE.style.transition = 'none'; } area.style.top = tp + 'px'; tE.style.top = (tp + hh + GAP) + 'px'; if (first) { void area.offsetWidth; area.style.transition = ''; tE.style.transition = ''; st._placed = true; st.classList.add('placed', 'first'); setTimeout(function () { st.classList.remove('first'); }, 1200); } } }
+        if (chE && tE && area) { var tp = Math.max(0, Math.round((st.clientHeight - (hh + GAP + chE.offsetHeight)) / 2)); var first = !st._placed; if (first) { area.style.transition = 'none'; tE.style.transition = 'none'; } tE.style.top = tp + 'px'; area.style.top = (tp + chE.offsetHeight + GAP) + 'px'; /* copy first, then the card, like Experience */ if (first) { void area.offsetWidth; area.style.transition = ''; tE.style.transition = ''; st._placed = true; st.classList.add('placed', 'first'); setTimeout(function () { st.classList.remove('first'); }, 1200); } } }
       if (on && shell) { var hd = on.querySelector('.hud'); if (FIX >= 0) shell.style.transition = 'none'; shell.style.height = hd.offsetHeight + 'px'; if (FIX >= 0) { void shell.offsetWidth; shell.style.transition = ''; } }
     };
     if (area && shell) area.addEventListener('mousemove', function (e) { var r = shell.getBoundingClientRect(); shell.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); shell.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); });
