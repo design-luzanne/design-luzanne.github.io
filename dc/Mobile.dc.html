@@ -2393,6 +2393,9 @@ class Component extends DCLogic {
     var ci = document.createElement('img'); ci.className = 'cs-img'; ci.alt = ''; ci.src = img.src;
     ci.style.left = ib.x + 'px'; ci.style.top = ib.y + 'px'; ci.style.width = iw + 'px'; ci.style.height = ih + 'px';
     hero.insertBefore(ci, hero.firstChild);
+    var mobCs = root.classList.contains('mob');
+    /* mobile: the case study's top card shows the image full-bleed, exactly like the project card, so opening and closing is one size change with no smaller box in between */
+    if (mobCs) { ci.style.left = (from.x - a.x).toFixed(1) + 'px'; ci.style.top = (from.y - a.y).toFixed(1) + 'px'; ci.style.width = from.w.toFixed(1) + 'px'; ci.style.height = from.h.toFixed(1) + 'px'; ci.style.objectFit = 'fill'; hero.style.overflow = 'hidden'; hero.style.height = Math.round(a.h) + 'px'; hh = hero.offsetHeight; }
     if (x) { x.setAttribute('role', 'button'); x.setAttribute('tabindex', '0'); x.setAttribute('aria-label', 'Close project');
       x.addEventListener('click', function (e) { self.closeCard(e); });
       x.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); self.closeCard(e); } }); }
@@ -2404,7 +2407,7 @@ class Component extends DCLogic {
     var t0 = 'translate(' + (from.x - hr.x - ib.x).toFixed(2) + 'px,' + (from.y - hr.y - ib.y - dy).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
     this._anims = [
       xp.animate([{ clipPath: clip(a, 40) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: D, easing: ease, fill: 'forwards' }),
-      ci.animate([{ transform: t0 }, { transform: 'translate(0px,0px) scale(1)' }], { duration: D, easing: ease, fill: 'forwards' })
+      ci.animate([{ transform: mobCs ? 'none' : t0 }, { transform: 'translate(0px,0px) scale(1)' }], { duration: D, easing: ease, fill: 'forwards' })
     ];
     if (dy) this._anims.push(vp.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0px)' }], { duration: D, easing: ease }));
     if (dy || root.classList.contains('mob')) this._anims.push(hero.animate([{ height: a.h + 'px' }, { height: hh + 'px' }], { duration: D, easing: ease }));
@@ -2435,12 +2438,14 @@ class Component extends DCLogic {
       var fade = [].slice.call(vp.querySelectorAll('.pg > :not(.hero), .hero .x'));
       fade.forEach(function (el) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 0 : 260, easing: 'ease-out', fill: 'forwards' }); });
       self.bgIn(reduce);
-      if (ci && to) {
+      if (ci && to && !(root && root.classList.contains('mob'))) {
         var hr = self.rel(hero), iw = ci.offsetWidth || 1;
         var t1 = 'translate(' + (to.x - hr.x - ci.offsetLeft).toFixed(2) + 'px,' + (to.y - hr.y - ci.offsetTop).toFixed(2) + 'px) scale(' + (to.w / iw).toFixed(4) + ')';
         ci.animate([{ transform: 'translate(0px,0px) scale(1)' }, { transform: t1 }], { duration: D, easing: ease, fill: 'forwards' });
       }
       /* mobile: the case study's top card grows or shrinks to the card's exact size, so it lands in the box in one move */
+      if (hero && ci && img && root && root.classList.contains('mob')) { self.unfreeze(i); void img.offsetWidth; var to2 = self.coverBox(img);
+        ci.animate([{ left: ci.style.left, top: ci.style.top, width: ci.style.width, height: ci.style.height }, { left: (to2.x - a.x).toFixed(1) + 'px', top: (to2.y - a.y).toFixed(1) + 'px', width: to2.w.toFixed(1) + 'px', height: to2.h.toFixed(1) + 'px' }], { duration: D, easing: ease, fill: 'forwards' }); }
       if (hero && root && root.classList.contains('mob')) hero.animate([{ height: hero.offsetHeight + 'px' }, { height: a.h + 'px' }], { duration: D, easing: ease, fill: 'forwards' });
       var an = xp.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clip(a, 40) }], { duration: D, easing: ease, fill: 'forwards' });
       an.onfinish = function () {
