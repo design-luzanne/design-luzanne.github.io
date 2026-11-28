@@ -1471,8 +1471,9 @@ function csRun(vp, t0) {
     if (d.done) return; d.done = true;
     var n = d.items.length;
     d.items.forEach(function (el, i) {
-      var t = n > 1 ? i / (n - 1) : 0, dist = 88 - 68 * t, dur = 1100 - 240 * t;
-      var a = el.animate([{ opacity: 0, transform: 'translateY(' + dist + 'px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: dur, delay: i * 35, easing: SOFT, fill: 'both' });
+      // a gentle reveal while you scroll: a short fade-up, no blur, so reading isn't disturbed
+      var t = n > 1 ? i / (n - 1) : 0, dist = 24 - 12 * t, dur = 700 - 100 * t;
+      var a = el.animate([{ opacity: 0, transform: 'translateY(' + dist + 'px)' }, { opacity: 1, transform: 'none' }], { duration: dur, delay: Math.min(i, 8) * 40, easing: SOFT, fill: 'both' });
       a.onfinish = function () { el.style.opacity = ''; a.cancel(); };
     });
     extras(d.g, 200);
@@ -1503,18 +1504,7 @@ function csRun(vp, t0) {
   }
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var d = data.filter(function (z) { return z.g === e.target; })[0]; if (!d) return; io.unobserve(e.target); var wait = Math.max(0, t0 + 480 - Date.now()); setTimeout(function () { rise(d); }, wait); }); }, { root: vp, threshold: 0.12 });
   data.forEach(function (d) { io.observe(d.g); });
-  if (!vp._wh) {
-    vp._wh = 1;
-    var target = 0, cur = 0, running = false;
-    vp.addEventListener('wheel', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      var max = vp.scrollHeight - vp.clientHeight;
-      if (!running) { cur = vp.scrollTop; target = cur; }
-      target = Math.max(0, Math.min(max, target + e.deltaY));
-      if (!running) { running = true; requestAnimationFrame(tick); }
-    }, { passive: false });
-    function tick() { cur += (target - cur) * 0.12; if (Math.abs(target - cur) < 0.5) { cur = target; running = false; } vp.scrollTop = cur; if (running) requestAnimationFrame(tick); }
-  }
+  /* native scrolling: the browser's own smooth scroll and trackpad momentum, no wheel hijack */
   return io;
 }
 var SCREEN = 'live'; var START = 'home';
