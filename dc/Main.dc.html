@@ -1189,6 +1189,17 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* What I bring: copy never closer than 48 to the chapter list */
 .stg-a .txt{max-width:calc(100% - var(--idx-w,0px) - 48px)}.stg-a .ch{max-width:100%}
 .mob .stg-a .txt,.mob .stg-a .ch{max-width:none}
+/* What I bring desktop carousel: next chapter peeks in blurred below; the stage clips at the card edges */
+.stg-a.car{clip-path:inset(-64px -2000px -64px -2000px)}
+.stg-a.car .ch{transition:none!important}
+.stg-a.car .ch:not(.car-txt .ch){transform:none!important}
+.stg.car .area .hudw .hud{transition:none!important}
+.stg-a .car-g{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.stg-a .car-g .car-txt{top:0;transition:none}
+.stg-a .car-g .car-area{transition:none}
+.stg-a .car-peek{z-index:1;height:224px;-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.6) 96px,transparent 224px);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.6) 96px,transparent 224px)}
+.stg-a .car-peek > *{filter:blur(6px);opacity:.55}
+.stg-a .car-ghost{z-index:2}
 </style>
 </helmet>
 <div class="{{themeClass}}" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; min-height: 720px; overflow: hidden; background: var(--background-page)">
@@ -1930,7 +1941,7 @@ class Component extends DCLogic {
     var btns = [].slice.call(st.querySelectorAll('.ix'));
     btns.forEach(function (b) { var t = b.textContent.trim(); b.innerHTML = ''; var l = document.createElement('span'); l.className = 'lbl'; l.textContent = t; b.appendChild(l); var r = document.createElement('span'); r.className = 'bar'; r.innerHTML = '<i></i>'; b.appendChild(r); });
     var set = function (i) {
-      var prev = cur; cur = (i + n) % n; st.setAttribute('data-ch', cur); if (st._cards) st._cards(cur);
+      var prev = cur; cur = (i + n) % n; var CAR = (st._car && prev >= 0 && prev !== cur) ? st._car.before(prev, cur) : null; st.setAttribute('data-ch', cur); if (st._cards) st._cards(cur); if (st._car) st._car.after(cur, CAR);
       if (cur === 3 && st._hudArrive) setTimeout(st._hudArrive, 0);
       if (cur === 0 && st._ezArrive) setTimeout(st._ezArrive, 0);
       if (cur === 2 && st._sysArrive) setTimeout(st._sysArrive, 0);
@@ -1941,6 +1952,42 @@ class Component extends DCLogic {
       clearTimeout(timer); st.classList.remove('paused'); tStart = Date.now(); if (FIX < 0) timer = setTimeout(function () { set(cur + 1); }, DUR);
     };
     st.style.setProperty('--dur', DUR + 'ms');
+    // Desktop vertical carousel: the next chapter peeks in, blurred, below the current one; on change everything glides up
+    if (!st.closest('.mob') && st.classList.contains('stg-a')) (function () {
+      st.classList.add('car');
+      var NAMES = ['hw-craft', 'hw-cx', 'hw-sys', 'hw-team', 'hw-range'], peek = null, GAPC = 72, GAPP = 64;
+      var group = function (k) {
+        var c = st.querySelector('.ch[data-i="' + k + '"]'), hw = st.querySelector('.area .hudw.' + NAMES[k]), area = st.querySelector('.area'), sh = st.querySelector('.area .shell');
+        if (!c || !hw || !area || !sh) return null;
+        var g = document.createElement('div'); g.className = 'car-g'; g.setAttribute('aria-hidden', 'true');
+        var tw = document.createElement('div'); tw.className = 'txt car-txt';
+        var cc = c.cloneNode(true); cc.removeAttribute('data-i'); cc.style.cssText = 'opacity:1;transform:none;transition:none;position:relative'; tw.appendChild(cc); g.appendChild(tw);
+        var hd = hw.querySelector('.hud'), a = document.createElement('div'); a.className = 'area car-area';
+        a.style.top = (c.offsetHeight + GAPC) + 'px'; if (area.style.width) a.style.width = area.style.width; if (area.style.scale) a.style.scale = area.style.scale;
+        var shc = sh.cloneNode(false); shc.style.height = hd.offsetHeight + 'px'; a.appendChild(shc);
+        var hc = hw.cloneNode(true); hc.classList.add('act'); a.appendChild(hc); g.appendChild(a);
+        return g;
+      };
+      var bottomOf = function () { var area = st.querySelector('.area'), sh = st.querySelector('.area .shell'); return (parseFloat(area.style.top) || 0) + (parseFloat(sh.style.height) || sh.offsetHeight) + GAPP; };
+      var place = function (k) { if (peek) peek.remove(); peek = group((k + 1) % n); if (!peek) return; peek.classList.add('car-peek'); peek.style.top = bottomOf() + 'px'; st.appendChild(peek); };
+      st._car = {
+        before: function (prev, nxt) {
+          if (reduce || FIX >= 0 || !st._placed || st.classList.contains('first')) return null;
+          var g = group(prev); if (!g) return null; g.classList.add('car-ghost'); st.appendChild(g);
+          return { fwd: nxt !== (prev + n - 1) % n, D: bottomOf(), gh: g };
+        },
+        after: function (k, C) {
+          var old = peek; peek = null; place(k);
+          if (!C) { if (old) old.remove(); return; }
+          var E = 'cubic-bezier(.22,1,.36,1)', T = 900, s = C.fwd ? 1 : -1;
+          C.gh.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: 'translateY(' + (-s * C.D) + 'px)', opacity: 0, filter: 'blur(8px)' }], { duration: T, easing: E, fill: 'forwards' }).onfinish = function () { C.gh.remove(); };
+          [st.querySelector('.txt'), st.querySelector('.area')].forEach(function (el) { if (el) el.animate([{ transform: 'translateY(' + (s * C.D) + 'px)', opacity: .55, filter: 'blur(6px)' }, { transform: 'none', opacity: 1, filter: 'blur(0px)' }], { duration: T, easing: E }); });
+          if (old) { if (C.fwd) old.remove(); else old.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(64px)' }], { duration: 500, easing: E, fill: 'forwards' }).onfinish = function () { old.remove(); }; }
+          if (peek) peek.animate([{ transform: 'translateY(96px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T, delay: 150, easing: E, fill: 'backwards' });
+        }
+      };
+      window.addEventListener('resize', function () { if (peek && cur >= 0) place(cur); });
+    })();
     // hovering the section pauses it, so there is always time to read; it picks up where it left off
     st.addEventListener('mouseenter', function () { if (FIX >= 0 || !timer) return; clearTimeout(timer); timer = 0; left = Math.max(400, DUR - (Date.now() - tStart)); st.classList.add('paused'); });
     st.addEventListener('mouseleave', function () { if (FIX >= 0 || !st.classList.contains('paused')) return; st.classList.remove('paused'); tStart = Date.now() - (DUR - left); timer = setTimeout(function () { set(cur + 1); }, left); });
