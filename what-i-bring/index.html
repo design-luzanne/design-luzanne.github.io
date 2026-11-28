@@ -47,7 +47,7 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
   }
   var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   var SRC = {}, current = null;
-  function load(name) { return SRC[name] ? Promise.resolve(SRC[name]) : fetch(name).then(function (r) { return r.text(); }).then(function (t) { SRC[name] = t; return t; }); }
+  function load(name) { return SRC[name] ? Promise.resolve(SRC[name]) : fetch(name, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) { SRC[name] = t; return t; }); }
   var PANELS = { exp: 'toggleExp', bring: 'toggleBring', ask: 'toggleAsk', contact: 'toggleContact' };
   function snapshot() { var st = (window.__dc && window.__dc.state) || {}, p = null; for (var k in PANELS) if (st[k]) p = k; return { panel: p, moon: st.moon }; }
   function restore(view) {
