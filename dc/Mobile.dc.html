@@ -1582,7 +1582,12 @@ function runHome(h){
   function tipFor(el,off){ var k=off?'off':el===me?'me':el===hd?'hd':'tg', a=TIPS[k].filter(function(t){return t!==last;}); last=a[Math.floor(Math.random()*a.length)]; return last; }
   function defend(el,l0,t0){ var x=el.offsetLeft, y=el.offsetTop; if(Math.abs(x-l0)<3&&Math.abs(y-t0)<3) return; var offEdge=l0===24&&x!==24;
     nags++; h.classList.add('cameo'); place(Math.min(x+260,700),-60); move(x+el.offsetWidth-6,y+el.offsetHeight-6,600);
-    if(nags>=3){ at(650,function(){ speak('Fine, you win this one.',1800,el); }); at(2600,function(){ move(760,-80,700); }); at(3300,function(){ h.classList.remove('cameo'); }); return; }
+    if(nags>=3){ nags=0; /* third time: check with the team, then put it back */
+      at(650,function(){ speak('Let me check with the team.',1500,el); });
+      at(2300,function(){ if(l0===24) h.classList.add('guide'); pos(el,l0,t0); move(l0+el.offsetWidth-6,t0+el.offsetHeight-6,700); });
+      at(3100,function(){ speak('The team has spoken. It goes back.',2000,el); });
+      at(4000,function(){ h.classList.remove('guide'); });
+      at(4900,function(){ move(760,-80,700); }); at(5600,function(){ h.classList.remove('cameo'); }); return; }
     at(650,function(){ if(l0===24) h.classList.add('guide'); pos(el,l0,t0); move(l0+el.offsetWidth-6,t0+el.offsetHeight-6,700); });
     at(1400,function(){ speak(tipFor(el,offEdge),2000,el); });
     at(2300,function(){ h.classList.remove('guide'); });
