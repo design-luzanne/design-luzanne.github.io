@@ -1265,6 +1265,9 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* What I bring: copy never closer than 48 to the chapter list */
 .stg-a .txt{max-width:calc(100% - var(--idx-w,0px) - 48px)}.stg-a .ch{max-width:100%}
 .mob .stg-a .txt,.mob .stg-a .ch{max-width:none}
+/* mobile hero: the headline reads at 32/40 on screen, the same as the other panel headlines (the demo is drawn at 0.5224) */
+.mob .hx .hd h1,.mob .hx .hd.big h1{font-size:61.25px;line-height:76.5px;letter-spacing:-1.5px}
+.mob .hx .hd{top:162px}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
