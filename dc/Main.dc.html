@@ -1189,7 +1189,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* What I bring: copy never closer than 48 to the chapter list */
 .stg-a .txt{max-width:calc(100% - var(--idx-w,0px) - 48px)}.stg-a .ch{max-width:100%}
 .mob .stg-a .txt,.mob .stg-a .ch{max-width:none}
-/* What I bring desktop carousel: the next chapter peeks in below, faded, no blur (the peek box reaches 80px past each side so nothing is cut off). On change the current one Recedes and the peek glides up into place */
+/* What I bring desktop carousel: the next chapter's words sit deep in a 16px blur below the card, like text in fog (text only, no glass, so it stays smooth; the peek box reaches 80px past each side and 48px above so the blur is never cut). On change the current one Recedes into blur and the next travels up out of the blur, sharpening as it lands */
 .stg-a.car{clip-path:inset(-64px -2000px -64px -2000px)}
 .stg-a.car .ch{transition:none!important}
 .stg-a.car .ch:not(.car-txt .ch){transform:none!important}
@@ -1198,8 +1198,9 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .stg-a .car-g .car-txt{top:0;transition:none}
 .stg-a .car-g .car-area{transition:none}
 .stg-a .car-ghost{z-index:2}
-.stg-a .car-peek{z-index:1;left:-80px;right:-80px;height:224px;-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 96px,transparent 224px);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 96px,transparent 224px)}
-.stg-a .car-peek > *{margin-left:80px;opacity:.5}
+.stg-a .car-peek{z-index:1;left:-80px;right:-80px;height:272px;margin-top:-48px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 48px,rgba(0,0,0,.6) 144px,transparent 272px);mask-image:linear-gradient(to bottom,transparent 0,#000 48px,rgba(0,0,0,.6) 144px,transparent 272px)}
+.stg-a .car-peek .car-txt{margin:48px 0 0 80px;opacity:.6;filter:blur(16px);transform:scale(.96);transform-origin:0 0}
+.stg-a .car-peek .car-area{display:none}
 .stg.car .area .hudw .hud>:not(.rx):not(.go){transform:none;filter:none;transition:none}
 </style>
 </helmet>
@@ -1987,13 +1988,15 @@ class Component extends DCLogic {
           // The next peek then rises in underneath, 48px, once the new chapter has nearly landed.
           var E = 'cubic-bezier(.22,1,.36,1)', s = C.fwd ? 1 : -1, gh = C.gh, D = C.D;
           var y = function (v, sc) { return 'translate3d(0,' + v + 'px,0)' + (sc ? ' scale(' + sc + ')' : ''); };
-          var recede = function (el, i, blur) { if (!el) return null; return el.animate([{ transform: y(0), opacity: 1, filter: blur ? 'blur(0px)' : 'none' }, { opacity: 0, filter: blur ? 'blur(12px)' : 'none', offset: .6 }, { transform: y(-s * 32, .96), opacity: 0, filter: blur ? 'blur(12px)' : 'none' }], { duration: 820, delay: 30 * i, easing: E, fill: 'forwards' }); };
+          var recede = function (el, i, blur) { if (!el) return null; return el.animate([{ transform: y(0), opacity: 1, filter: blur ? 'blur(0px)' : 'none' }, { opacity: 0, filter: blur ? 'blur(16px)' : 'none', offset: .6 }, { transform: y(-s * 32, .96), opacity: 0, filter: blur ? 'blur(16px)' : 'none' }], { duration: 820, delay: 30 * i, easing: E, fill: 'forwards' }); };
           var a1 = recede(gh.querySelector('.car-txt'), 0, true), a2 = recede(gh.querySelector('.car-area'), 1, false);
           var last = a2 || a1; if (last) last.onfinish = function () { gh.remove(); }; else gh.remove();
           var from = s * D, parts = [[st.querySelector('.txt'), old && old.querySelector('.car-txt'), 1100, 0], [st.querySelector('.area'), old && old.querySelector('.car-area'), 960, 70]];
-          parts.forEach(function (p) {
-            if (p[0]) p[0].animate([{ transform: y(from), opacity: 0 }, { opacity: 1, offset: .6 }, { transform: y(0), opacity: 1 }], { duration: p[2], delay: 60 + p[3], easing: E, fill: 'backwards' });
-            if (C.fwd && p[1]) p[1].animate([{ transform: y(0), opacity: 1 }, { opacity: 0, offset: .5 }, { transform: y(-D), opacity: 0 }], { duration: p[2], delay: 60 + p[3], easing: E, fill: 'forwards' });
+          parts.forEach(function (p, i) {
+            var txt = i === 0;
+            // the words travel up out of the fog: 16px blur and 96% at the peek, sharp and full size as they land; the glass card moves and fades without blur
+            if (p[0]) p[0].animate(txt ? [{ transform: y(from, .96), opacity: 0, filter: 'blur(16px)' }, { opacity: 1, offset: .45 }, { filter: 'blur(0px)', offset: .8 }, { transform: y(0), opacity: 1, filter: 'blur(0px)' }] : [{ transform: y(from), opacity: 0 }, { opacity: 1, offset: .6 }, { transform: y(0), opacity: 1 }], { duration: p[2], delay: 60 + p[3], easing: E, fill: 'backwards' });
+            if (C.fwd && p[1]) p[1].animate([{ transform: y(0), opacity: 1 }, { opacity: 0, offset: .4 }, { transform: y(-D), opacity: 0 }], { duration: p[2], delay: 60 + p[3], easing: E, fill: 'forwards' });
           });
           if (old) { old.style.zIndex = '0'; old.animate([{ opacity: 1 }, { opacity: C.fwd ? 1 : 0 }], { duration: C.fwd ? 1200 : 400, easing: E, fill: 'forwards' }).onfinish = function () { old.remove(); }; }
           if (np) np.animate([{ transform: y(48), opacity: 0 }, { transform: y(0), opacity: 1 }], { duration: 960, delay: 520, easing: E, fill: 'backwards' });
