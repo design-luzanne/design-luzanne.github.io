@@ -1229,6 +1229,15 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .mob .xe .ei.on .eb > p{margin-top:8px!important}
 .mob .xe .ei.on .eb > .eai{margin:0 0 16px}
 .xp .dl .cs-ei.on .cs-eb{padding:32px}
+/* case study: back-to-top button, bottom right, appears once you've scrolled down (fades up like the toast), inverse pill like Contact */
+.xp .cs-top{position:absolute;right:40px;bottom:40px;z-index:6;width:48px;height:48px;padding:0;border:0;border-radius:999px;background:var(--background-inverse);color:var(--text-on-inverse);display:grid;place-items:center;cursor:pointer;opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;transition:opacity .45s ease,transform .6s cubic-bezier(.32,.72,0,1)}
+.xp .cs-top.on{opacity:1;transform:none;pointer-events:auto}
+.xp .cs-top svg{transition:transform .45s cubic-bezier(.34,1.3,.5,1)}
+@media (hover:hover){.xp .cs-top:hover svg{transform:translateY(-2px)}}
+.xp .cs-top:active{transform:scale(.96)}
+.xp .cs-top:focus-visible{outline:2px solid var(--background-accent);outline-offset:4px}
+.mob .xp .cs-top{right:16px;bottom:16px}
+@media (prefers-reduced-motion: reduce){.xp .cs-top,.xp .cs-top svg{transition:none}}
 </style>
 </helmet>
 <div class="{{themeClass}}" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; min-height: 720px; overflow: hidden; background: var(--background-page)">
@@ -2440,6 +2449,16 @@ class Component extends DCLogic {
     if (x) x.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: reduce ? 0 : 300, delay: reduce ? 0 : D * .55, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
     this.bgOut(reduce);
     this._csIo = csRun(vp, Date.now());
+    // back to top: a floating button, bottom right, once you've scrolled down the case study
+    var self2 = this, oldTop = xp.querySelector('.cs-top'); if (oldTop) oldTop.remove();
+    if (this._csTopFn) vp.removeEventListener('scroll', this._csTopFn);
+    var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'cs-top'; tb.setAttribute('aria-label', 'Back to top');
+    tb.innerHTML = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"></path></svg>';
+    xp.appendChild(tb); this._csTop = tb;
+    var topTick = 0, topUpd = function () { topTick = 0; tb.classList.toggle('on', vp.scrollTop > vp.clientHeight * .6); };
+    this._csTopFn = function () { if (!topTick) topTick = requestAnimationFrame(topUpd); };
+    vp.addEventListener('scroll', this._csTopFn, { passive: true });
+    tb.addEventListener('click', function () { vp.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
   }
   closeCard(e) {
     if (e && e.stopPropagation) e.stopPropagation();
@@ -2449,6 +2468,7 @@ class Component extends DCLogic {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var vp = xp.querySelector('.cs-vp');
     if (this._csIo) { this._csIo.disconnect(); this._csIo = null; }
+    if (this._csTop) { var tbo = this._csTop; this._csTop = null; tbo.classList.remove('on'); setTimeout(function () { tbo.remove(); }, 450); }
     var collapse = function () {
       var c = self._card[i], img = self._img[i], root = self._root;
       var W = xp.offsetWidth, H = xp.offsetHeight;
