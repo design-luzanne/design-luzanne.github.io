@@ -105,6 +105,25 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
     lastPanel = p; setTitle(p);
     if (location.pathname !== pathFor(p)) history.pushState({ panel: p }, '', pathFor(p));
   }, 150);
+  // the SAWEX case study (project card 1) has its own address too: luzanne.design/sawex
+  var CASE_SLUG = 'sawex', CASE_CARD = 0, CASE_TITLE = 'SAWEX \u00b7 Luzanne';
+  function caseFromPath() { return location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] === CASE_SLUG; }
+  var caseWanted = caseFromPath(), caseOpen = false;
+  if (caseWanted) { document.title = CASE_TITLE; (function tryOpen(n) { var c = window.__dc; if (c && c._card && c._card[CASE_CARD] && c.openCard) { setTimeout(function () { c.openCard(CASE_CARD); }, 400); } else if (n < 60) setTimeout(function () { tryOpen(n + 1); }, 100); })(0); }
+  setInterval(function () {
+    var c = window.__dc; if (!c || MOBILE) return;
+    var open = c._open === CASE_CARD && !c._closing;
+    if (open === caseOpen) return;
+    caseOpen = open;
+    if (open) { document.title = CASE_TITLE; if (!caseFromPath()) history.pushState({ card: CASE_CARD }, '', '/' + CASE_SLUG); }
+    else { setTitle(lastPanel); if (caseFromPath()) history.pushState({ panel: lastPanel }, '', pathFor(lastPanel)); }
+  }, 150);
+  window.addEventListener('popstate', function () {
+    var c = window.__dc; if (!c || !c.openCard) return;
+    var want = caseFromPath(), open = c._open === CASE_CARD;
+    if (want && !open && c._open == null) c.openCard(CASE_CARD);
+    else if (!want && open && c.closeCard) c.closeCard();
+  });
   window.addEventListener('popstate', function () {
     var target = panelFromPath(), c = window.__dc; if (!c) return;
     var now = snapshot().panel; if (target === now) return;
