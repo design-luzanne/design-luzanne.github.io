@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luzanne · Product Design</title>
+<meta name="description" content="Luzanne, Head of Product Design. Clear, considered products for high-trust moments.">
+<meta property="og:title" content="Luzanne · Product Design">
+<meta property="og:description" content="Clear, considered products for high-trust moments.">
+<link rel="preload" href="assets/2371cc64e29406474953cb3f01556af2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/9edb0f0e5747ef205cb5f635b741a0d8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/5d667c540b0aa9ab54780245cd516ff8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="icon" href="assets/e9d0ca9f927936c7bd5bbad01605cb40.png">
+<style>
+html,body{margin:0;height:100%;background:#F7F7F7;transition:background-color .6s ease}
+body{overflow-x:hidden;overflow-y:auto;-webkit-tap-highlight-color:transparent}
+#stage{width:100%;height:100%;transform-origin:0 0}
+#stage.desk [style*="--fade"]{height:100%!important;min-height:0!important}
+.using-mouse :focus-visible{outline:none!important}
+noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
+</style>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+</head>
+<body>
+<div id="stage"></div>
+<noscript>This portfolio needs JavaScript. Say hello at luzannevdwatt@gmail.com.</noscript>
+<script>
+(function () {
+  var MOBILE = window.innerWidth < 1024;
+  var stage = document.getElementById('stage');
+  var EXT = {"9edb0f0e5747ef205cb5f635b741a0d8": "woff2", "2371cc64e29406474953cb3f01556af2": "woff2", "e9d0ca9f927936c7bd5bbad01605cb40": "png", "28f9bf1305aac568859c12fdb20f7b65": "woff", "30931b10b03f1e4bc0442e08d7865849": "woff", "ea8d95019ae1a3a62becedebc9d7bb51": "jpg", "543dfc0cbfd675ebbf520ddb30706fb9": "png", "d64bf8cf83d369ddefe8cb65cce6e2bf": "jpg", "c069bc51216c1e5d6d0d968e9cb3a63d": "jpg", "5ced63d0594a4ae94682d6fcc1e891e2": "png", "0ef8ff74515b1014db823296b9ff0435": "jpg", "d47547fa1f261a56a956638867fc0274": "woff", "5d667c540b0aa9ab54780245cd516ff8": "woff2", "04d77f0f4b52fd893a53283e16801277": "jpg"};
+  function asset(s) { return s.replace(/\/_blob\/([a-f0-9]{32})/g, function (_, id) { return 'assets/' + id + '.' + (EXT[id] || 'png'); }); }
+  // focus rings only for keyboard users
+  document.addEventListener('pointerdown', function () { document.documentElement.classList.add('using-mouse'); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.remove('using-mouse'); }, true);
+  // desktop never lays out smaller than the designed 1280 x 832 (smaller windows scale down) and zooms up past 1440 x 900
+  function fit() {
+    if (MOBILE) { stage.classList.remove('desk'); stage.style.width = ''; stage.style.height = ''; stage.style.transform = ''; document.body.style.overflow = ''; return; }
+    var vw = window.innerWidth, vh = window.innerHeight, k = Math.min(1, vw / 1280, vh / 832);
+    if (k >= 1) k = Math.max(1, Math.min(1.25, vw / 1440, vh / 900)); // big screens zoom up, to 125% at most
+    stage.classList.add('desk');
+    stage.style.width = (vw / k) + 'px'; stage.style.height = (vh / k) + 'px';
+    stage.style.transform = k !== 1 ? 'scale(' + k + ')' : '';
+    document.body.style.overflow = 'hidden';
+  }
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var SRC = {}, current = null;
+  function load(name) { return SRC[name] ? Promise.resolve(SRC[name]) : fetch(name, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) { SRC[name] = t; return t; }); }
+  var PANELS = { exp: 'toggleExp', bring: 'toggleBring', ask: 'toggleAsk', contact: 'toggleContact' };
+  function snapshot() { var st = (window.__dc && window.__dc.state) || {}, p = null; for (var k in PANELS) if (st[k]) p = k; return { panel: p, moon: st.moon }; }
+  function restore(view) {
+    if (!view || !window.__dc) return;
+    var c = window.__dc;
+    if (view.moon != null) c.setState({ moon: view.moon });
+    if (view.panel) { var v = c.renderVals(); if (v[PANELS[view.panel]]) v[PANELS[view.panel]](); }
+  }
+  function paintBg() { var r = stage.firstElementChild; if (r) document.body.style.background = getComputedStyle(r).getPropertyValue('--background-page') || ''; }
+  var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function mount(src, view) {
+    if (current) current.unmount();
+    current = mountDC(src, stage, { dark: dark }, asset);
+    setTimeout(function () { restore(view); paintBg(); }, view ? 60 : 0);
+    paintBg();
+    var r = stage.firstElementChild; if (r) new MutationObserver(paintBg).observe(r, { attributes: true, attributeFilter: ['class'] });
+  }
+  // after a layout swap the hero shouldn't replay its entrance: for a moment, any scripted entrance in the hero jumps to its end
+  function settle() {
+    var until = Date.now() + 900;
+    (function tick() {
+      if (document.getAnimations) document.getAnimations().forEach(function (a) {
+        var t = a.effect && a.effect.target;
+        if (typeof CSSAnimation !== 'undefined' && (a instanceof CSSAnimation || a instanceof CSSTransition)) return;
+        if (t && t.closest && t.closest('#stage .hx')) { try { a.finish(); } catch (err) {} }
+      });
+      if (Date.now() < until) requestAnimationFrame(tick);
+    })();
+  }
+  function show(view) {
+    return load(MOBILE ? 'dc/Mobile.dc.html' : 'dc/Main.dc.html').then(function (src) {
+      // a normal responsive swap: the new layout simply replaces the old one, in place, without replaying its entrance
+      fit(); mount(src, view); if (current && view) settle();
+    });
+  }
+  // each section has its own address: luzanne.design/experience, /what-i-bring, /ask-me, /contact
+  var SLUG = { exp: 'experience', bring: 'what-i-bring', ask: 'ask-me', contact: 'contact' };
+  var TITLE = { exp: 'Experience', bring: 'What I bring', ask: 'Ask me', contact: 'Contact' };
+  var BASE_TITLE = 'Luzanne \u00b7 Product Design';
+  function panelFromPath() { var seg = location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0]; for (var k in SLUG) if (SLUG[k] === seg) return k; return null; }
+  function pathFor(p) { return p ? '/' + SLUG[p] : '/'; }
+  function setTitle(p) { document.title = p ? TITLE[p] + ' \u00b7 Luzanne' : BASE_TITLE; }
+  var routed = panelFromPath(), lastPanel = routed, syncing = false;
+  setTitle(routed);
+  if (routed && location.pathname !== pathFor(routed)) history.replaceState({ panel: routed }, '', pathFor(routed));
+  show(routed ? { panel: routed } : null);
+  // keep the address in step with the open section, and let back and forward move between sections
+  setInterval(function () {
+    if (syncing || !window.__dc) return;
+    var p = snapshot().panel;
+    if (p === lastPanel) return;
+    lastPanel = p; setTitle(p);
+    if (location.pathname !== pathFor(p)) history.pushState({ panel: p }, '', pathFor(p));
+  }, 150);
+  // each case study has its own address: luzanne.design/work/<slug>, opened from its project card
+  var WORK = ['sawex', 'case-study-1', 'case-study-2', 'case-study-3'];
+  var WORK_TITLE = ['SAWEX', 'Case study 1', 'Case study 2', 'Case study 3'];
+  function workFromPath() { var p = location.pathname.replace(/^\/+|\/+$/g, '').split('/'); return p[0] === 'work' ? WORK.indexOf(p[1]) : -1; }
+  function workPath(i) { return '/work/' + WORK[i]; }
+  var workOpen = -1, workStart = workFromPath();
+  if (workStart >= 0) { document.title = WORK_TITLE[workStart] + ' \u00b7 Luzanne'; (function tryOpen(n) { var c = window.__dc; if (c && c._card && c._card[workStart] && c.openCard) { setTimeout(function () { c.openCard(workStart); }, 400); } else if (n < 60) setTimeout(function () { tryOpen(n + 1); }, 100); })(0); }
+  setInterval(function () {
+    var c = window.__dc; if (!c || MOBILE) return;
+    var open = (c._open != null && !c._closing) ? c._open : -1;
+    if (open === workOpen) return;
+    workOpen = open;
+    if (open >= 0) { document.title = (WORK_TITLE[open] || 'Case study') + ' \u00b7 Luzanne'; if (workFromPath() !== open && WORK[open]) history.pushState({ work: open }, '', workPath(open)); }
+    else { setTitle(lastPanel); if (workFromPath() >= 0) history.pushState({ panel: lastPanel }, '', pathFor(lastPanel)); }
+  }, 150);
+  window.addEventListener('popstate', function () {
+    var c = window.__dc; if (!c || !c.openCard) return;
+    var want = workFromPath();
+    if (want >= 0 && c._open == null) c.openCard(want);
+    else if (want < 0 && c._open != null && c.closeCard) c.closeCard();
+  });
+  window.addEventListener('popstate', function () {
+    var target = panelFromPath(), c = window.__dc; if (!c) return;
+    var now = snapshot().panel; if (target === now) return;
+    syncing = true; lastPanel = target; setTitle(target);
+    var v = c.renderVals();
+    if (target) { if (v[PANELS[target]]) v[PANELS[target]](); }
+    else if (now && v[PANELS[now]]) v[PANELS[now]]();
+    setTimeout(function () { syncing = false; }, 300);
+  });
+  // crossing between mobile and desktop swaps the layout in place (once the resize settles) and keeps you where you were
+  var swapT = 0;
+  window.addEventListener('resize', function () {
+    fit();
+    clearTimeout(swapT);
+    swapT = setTimeout(function () {
+      var m = window.innerWidth < 1024;
+      if (m !== MOBILE) { var view = snapshot(); MOBILE = m; show(view); }
+    }, 60);
+  });
+})();
+</script>
+</body>
+</html>
