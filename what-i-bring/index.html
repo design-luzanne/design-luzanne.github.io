@@ -105,6 +105,27 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
     lastPanel = p; setTitle(p);
     if (location.pathname !== pathFor(p)) history.pushState({ panel: p }, '', pathFor(p));
   }, 150);
+  // each case study has its own address: luzanne.design/work/<slug>, opened from its project card
+  var WORK = ['sawex', 'case-study-1', 'case-study-2', 'case-study-3'];
+  var WORK_TITLE = ['SAWEX', 'Case study 1', 'Case study 2', 'Case study 3'];
+  function workFromPath() { var p = location.pathname.replace(/^\/+|\/+$/g, '').split('/'); return p[0] === 'work' ? WORK.indexOf(p[1]) : -1; }
+  function workPath(i) { return '/work/' + WORK[i]; }
+  var workOpen = -1, workStart = workFromPath();
+  if (workStart >= 0) { document.title = WORK_TITLE[workStart] + ' \u00b7 Luzanne'; (function tryOpen(n) { var c = window.__dc; if (c && c._card && c._card[workStart] && c.openCard) { setTimeout(function () { c.openCard(workStart); }, 400); } else if (n < 60) setTimeout(function () { tryOpen(n + 1); }, 100); })(0); }
+  setInterval(function () {
+    var c = window.__dc; if (!c || MOBILE) return;
+    var open = (c._open != null && !c._closing) ? c._open : -1;
+    if (open === workOpen) return;
+    workOpen = open;
+    if (open >= 0) { document.title = (WORK_TITLE[open] || 'Case study') + ' \u00b7 Luzanne'; if (workFromPath() !== open && WORK[open]) history.pushState({ work: open }, '', workPath(open)); }
+    else { setTitle(lastPanel); if (workFromPath() >= 0) history.pushState({ panel: lastPanel }, '', pathFor(lastPanel)); }
+  }, 150);
+  window.addEventListener('popstate', function () {
+    var c = window.__dc; if (!c || !c.openCard) return;
+    var want = workFromPath();
+    if (want >= 0 && c._open == null) c.openCard(want);
+    else if (want < 0 && c._open != null && c.closeCard) c.closeCard();
+  });
   window.addEventListener('popstate', function () {
     var target = panelFromPath(), c = window.__dc; if (!c) return;
     var now = snapshot().panel; if (target === now) return;
