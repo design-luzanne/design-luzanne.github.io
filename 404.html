@@ -113,7 +113,7 @@ noscript{font-family:system-ui,sans-serif;display:block;padding:40px}
   var workOpen = -1, workStart = workFromPath();
   if (workStart >= 0) { document.title = WORK_TITLE[workStart] + ' \u00b7 Luzanne'; (function tryOpen(n) { var c = window.__dc; if (c && c._card && c._card[workStart] && c.openCard) { setTimeout(function () { c.openCard(workStart); }, 400); } else if (n < 60) setTimeout(function () { tryOpen(n + 1); }, 100); })(0); }
   setInterval(function () {
-    var c = window.__dc; if (!c || MOBILE) return;
+    var c = window.__dc; if (!c) return;
     var open = (c._open != null && !c._closing) ? c._open : -1;
     if (open === workOpen) return;
     workOpen = open;
