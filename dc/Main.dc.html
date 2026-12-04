@@ -1080,6 +1080,8 @@ a{color:inherit}a:hover{color:inherit}
 @media (prefers-reduced-motion: reduce){.ak-hand{animation:none}}
 /* case study overlay */
 .xp .cs-vp{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}.xp .cs-vp::-webkit-scrollbar{display:none}
+/* while the case study opens or closes, its own looping animations hold still so the one transition gets every frame */
+.cs-vp.hold *,.cs-vp.hold *::before,.cs-vp.hold *::after{animation-play-state:paused!important}
 .xp .hero .x{cursor:pointer;z-index:2}
 .xp .cs-img{position:absolute;display:block;max-width:none;transform-origin:0 0;pointer-events:none}
 .xp .pg{width:100%;box-sizing:border-box;padding:24px 24px 0;background:var(--background-page);color:var(--text-default);font-family:'PolySans',system-ui,sans-serif;font-weight:400;letter-spacing:0;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center;gap:32px}
@@ -3289,7 +3291,10 @@ class Component extends DCLogic {
         setImg2: function (el) { s._img[1] = el; },
         setImg3: function (el) { s._img[2] = el; },
         setImg4: function (el) { s._img[3] = el; },
-        setXp: function (el) { s._xp = el; },
+        setXp: function (el) { s._xp = el;
+          /* warm the case study once at idle: fonts, images and styles are then cached before the first click */
+          if (el && !el._warm) { el._warm = 1; var warm = function () { try { if (s._open == null && !s._closing) { var v = el.querySelector('.cs-vp'); if (v && !v.childElementCount) { v.innerHTML = SX_HTML; void v.offsetHeight; v.innerHTML = ''; } } } catch (e) {} };
+            (window.requestIdleCallback || function (f) { setTimeout(f, 900); })(warm); } },
         setXImg: function (el) { s._ximg = el; },
         setXClose: function (el) { s._xclose = el; },
         setStage: function (el) { s._stage = el; if (el) s.startIntro(); }
@@ -4023,7 +4028,7 @@ class Component extends DCLogic {
   bgOut(reduce) {
     (this._bg || []).forEach(function (x) { x.cancel(); });
     this._bg = this.bgParts().map(function (p, n) {
-      return p[0].animate([
+      p[0].style.willChange = 'transform, opacity, filter'; return p[0].animate([
         { opacity: 1, transform: 'none', filter: 'blur(0px)' },
         { opacity: .35, transform: p[1], filter: 'blur(6px)', offset: .6 },
         { opacity: 0, transform: p[1], filter: 'blur(12px)' }
@@ -4034,11 +4039,11 @@ class Component extends DCLogic {
     (this._bg || []).forEach(function (x) { x.cancel(); });
     var parts = this.bgParts(), last = parts.length - 1;
     this._bg = parts.map(function (p, n) {
-      return p[0].animate([
+      p[0].style.willChange = 'transform, opacity, filter'; var a = p[0].animate([
         { opacity: 0, transform: p[1], filter: 'blur(12px)' },
         { opacity: .6, filter: 'blur(4px)', offset: .45 },
         { opacity: 1, transform: 'none', filter: 'blur(0px)' }
-      ], { duration: reduce ? 0 : 680, delay: 0, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      ], { duration: reduce ? 0 : 680, delay: 0, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); a.onfinish = function () { p[0].style.willChange = ''; }; return a;
     });
   }
   askPw(i) {
@@ -4105,6 +4110,7 @@ class Component extends DCLogic {
     vp.innerHTML = i === 0 ? SX_HTML : CS_HTML; vp.scrollTop = 0;
     xp.style.left = '0px'; xp.style.top = st + 'px'; xp.style.width = W + 'px'; xp.style.height = H + 'px'; xp.style.borderRadius = '0px';
     xp.style.display = 'block';
+    xp.style.willChange = 'clip-path'; vp.classList.add('hold');
     /* keep the open case study filling the window if the window is resized */
     if (this._csFit) window.removeEventListener('resize', this._csFit);
     var csFit = function () { if (self._open == null || self._closing) return; xp.style.top = root.scrollTop + 'px'; xp.style.width = root.clientWidth + 'px'; xp.style.height = root.clientHeight + 'px'; };
@@ -4130,11 +4136,13 @@ class Component extends DCLogic {
     /* every card opens like the first: the case study starts lined up with the card, the same height, and grows over everything */
     var dy = Math.round(a.y - hr.y);
     var t0 = 'translate(' + (from.x - hr.x - ib.x).toFixed(2) + 'px,' + (from.y - hr.y - ib.y - dy).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+    var settle = function () { xp.style.willChange = ''; vp.classList.remove('hold'); };
     this._anims = [
       xp.animate([{ clipPath: clip(a, 40) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: D, easing: ease, fill: 'forwards' }),
       ci.animate([{ transform: t0 }, { transform: 'translate(0px,0px) scale(1)' }], { duration: D, easing: ease, fill: 'forwards' }),
       hero.animate([{ height: a.h + 'px' }, { height: hh + 'px' }], { duration: D, easing: ease })
     ];
+    this._anims[0].onfinish = settle; this._anims[0].oncancel = settle;
     if (dy) this._anims.push(vp.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0px)' }], { duration: D, easing: ease }));
     /* SAWEX: the laptop on the card grows into the case study's hero laptop */
     var sxl = i === 0 ? c.querySelector('.hlap .lap') : null, sxh = sxl ? hero.querySelector('.lap') : null;
@@ -4201,8 +4209,10 @@ class Component extends DCLogic {
         var t1 = 'translate(' + (to.x - hr.x - ci.offsetLeft).toFixed(2) + 'px,' + (to.y - hr.y - ci.offsetTop - dyc).toFixed(2) + 'px) scale(' + (to.w / iw).toFixed(4) + ')';
         ci.animate([{ transform: 'translate(0px,0px) scale(1)' }, { transform: t1 }], { duration: D, easing: ease, fill: 'forwards' });
       }
+      xp.style.willChange = 'clip-path'; if (vp) vp.classList.add('hold');
       var an = xp.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clip(a, 40) }], { duration: D, easing: ease, fill: 'forwards' });
       an.onfinish = function () {
+        xp.style.willChange = '';
         if (c) { c._n = 0; c.style.opacity = ''; c.style.visibility = ''; } /* lands flat and full colour, then eases into its curve */
         xp.style.display = 'none';
         xp.getAnimations({ subtree: true }).forEach(function (x) { x.cancel(); });
