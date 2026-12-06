@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="MapPinArea">
+<path id="Vector" opacity="0.2" d="M23 10C23 17 16 21 16 21C16 21 9 17 9 10C9 8.14348 9.7375 6.36301 11.0503 5.05025C12.363 3.7375 14.1435 3 16 3C17.8565 3 19.637 3.7375 20.9497 5.05025C22.2625 6.36301 23 8.14348 23 10Z" fill="#58AC99"/>
+<path id="Vector_2" d="M16 12C17.1046 12 18 11.1046 18 10C18 8.89543 17.1046 8 16 8C14.8954 8 14 8.89543 14 10C14 11.1046 14.8954 12 16 12Z" fill="#003F33"/>
+<path id="Vector_3" d="M23 10C23 17 16 21 16 21C16 21 9 17 9 10C9 8.14348 9.7375 6.36301 11.0503 5.05025C12.363 3.7375 14.1435 3 16 3C17.8565 3 19.637 3.7375 20.9497 5.05025C22.2625 6.36301 23 8.14348 23 10Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#003F33"/>
+<path id="Vector_4" d="M25 19.3925C27.465 20.3025 29 21.5825 29 23C29 25.7613 23.18 28 16 28C8.82 28 3 25.7613 3 23C3 21.5825 4.535 20.3025 7 19.3925" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#003F33"/>
+</g>
+</svg>
