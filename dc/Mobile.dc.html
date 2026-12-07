@@ -1299,10 +1299,11 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 @media (prefers-reduced-motion: reduce){.xe .eb > *,.xe .eh,.xp .dl .cs-eb > *,.xp .dl .cs-eh{animation:none!important}}
 /* key decisions on mobile: every card spans the full width, so only the height animates and nothing reflows or gets cut off */
 .cs-ei{align-self:stretch}
+.cs-ei:not(.on) .cs-eh{animation:none!important}
 .cs-ei.mv:not(.on) .cs-eh{animation:cs-sw .25s ease-out .12s both!important}
-.cs-ei.mv.on .cs-eb > *{animation:cs-sw .35s ease-out .08s both!important}
+.cs-ei.on .cs-eb > *{animation:cs-sw .35s ease-out .08s both!important}
 @keyframes cs-sw{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion: reduce){.cs-ei.mv .cs-eh,.cs-ei.mv.on .cs-eb > *{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.cs-ei.mv .cs-eh,.cs-ei.on .cs-eb > *{animation:none!important}}
 /* opened Experience card and case study decision: the same 32 padding on every side */
 .xe .ei.on .eb{padding:32px}
 .xe .estep{right:32px;top:38px}
