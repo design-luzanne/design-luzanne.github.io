@@ -1300,8 +1300,8 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 /* key decisions on mobile: every card spans the full width, so only the height animates and nothing reflows or gets cut off */
 .cs-ei{align-self:stretch}
 .cs-ei:not(.on) .cs-eh{animation:none!important}
-.cs-ei.mv:not(.on) .cs-eh{animation:cs-sw .25s ease-out .12s both!important}
-.cs-ei.on .cs-eb > *{animation:cs-sw .35s ease-out .08s both!important}
+.cs-ei.mv:not(.on) .cs-eh{animation:cs-sw .3s cubic-bezier(.22,1,.36,1) .12s both!important}
+.cs-ei.on .cs-eb > *{animation:cs-sw .3s cubic-bezier(.22,1,.36,1) .08s both!important}
 @keyframes cs-sw{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.cs-ei.mv .cs-eh,.cs-ei.on .cs-eb > *{animation:none!important}}
 /* opened Experience card and case study decision: the same 32 padding on every side */
@@ -3025,7 +3025,7 @@ function runDec(h){ var RM=!!(window.matchMedia&&window.matchMedia('(prefers-red
       var oc=getComputedStyle(ob); ['display','gridTemplateColumns','gridTemplateRows','columnGap','alignItems'].forEach(function(k){ gh.style[k]=oc[k]; });
       var gx=gh.querySelector('.estep'), bx=ob.querySelector('.estep'); if(gx&&bx){ gb=gx.cloneNode(true); gx.style.visibility='hidden'; gb.style.cssText+=';animation:none;top:'+(ob.offsetTop+bx.offsetTop)+'px'; gb.style.right=(ob.offsetWidth-bx.offsetLeft-bx.offsetWidth)+'px'; gb.style.left='auto'; gb.style.position='absolute'; gb.style.margin='0'; } }
     cur=i; it.forEach(function(e,n){ e.classList.toggle('on',n===cur); });
-    if(gh){ if(getComputedStyle(oe).position==='static') oe.style.position='relative'; oe.appendChild(gh); gh.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gh.remove(); }; if(gb){ oe.appendChild(gb); gb.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gb.remove(); }; } }
+    if(gh){ if(getComputedStyle(oe).position==='static') oe.style.position='relative'; oe.appendChild(gh); gh.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gh.remove(); }; if(gb){ oe.appendChild(gb); gb.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){ gb.remove(); }; } }
     if(first||RM) return;
     h.classList.add('sw'); mv.forEach(function(o){ o.e.classList.add('mv'); });
     mv.forEach(function(o){ var e=o.e; clearTimeout(e._t); e.style.transition='none'; e.style.width=''; e.style.height=''; });
