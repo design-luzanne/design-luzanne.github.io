@@ -2896,6 +2896,9 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .sxcs .next>div:first-child{width:100%!important;height:160px!important}
 .sxcs .mt{padding:24px}
 }
+
+/* no grey tap flash on iPhone; keyboard focus still shows */
+.cs-eh,.eh{-webkit-tap-highlight-color:transparent}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
