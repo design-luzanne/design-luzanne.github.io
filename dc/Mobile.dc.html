@@ -3026,7 +3026,7 @@ function runDec(h){ var RM=!!(window.matchMedia&&window.matchMedia('(prefers-red
     if(first||RM) return;
     h.classList.add('sw'); mv.forEach(function(o){ o.e.classList.add('mv'); });
     mv.forEach(function(o){ var e=o.e; clearTimeout(e._t); if(e._hb){ e._hb.style.width=''; e._hb=null; } e.style.transition='none'; e.style.width=''; e.style.height=''; });
-    mv.forEach(function(o){ o.r2=o.e.getBoundingClientRect(); o.k=o.r2.width/(o.e.offsetWidth||1)||1; }); mv.forEach(function(o){ var hb=o.e.querySelector('.cs-eh'); if(hb&&!o.e.classList.contains('on')){ hb.style.width=(o.r2.width/o.k)+'px'; o.e._hb=hb; } });
+    mv.forEach(function(o){ o.r2=o.e.getBoundingClientRect(); o.k=o.r2.width/(o.e.offsetWidth||1)||1; }); mv.forEach(function(o){ var hb=o.e.querySelector('.cs-eh'); if(hb&&!o.e.classList.contains('on')){ hb.style.width=(o.r2.width/o.k+1)+'px'; o.e._hb=hb; } });
     mv.forEach(function(o){ o.e.style.width=(o.r.width/o.k)+'px'; o.e.style.height=(o.r.height/o.k)+'px'; });
     void h.offsetWidth;
     mv.forEach(function(o){ var e=o.e, k=o.k;
