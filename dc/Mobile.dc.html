@@ -1297,12 +1297,8 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(1){animation-delay:160ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(2){animation-delay:200ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(3){animation-delay:240ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(4){animation-delay:280ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(5){animation-delay:320ms}.xp .dl.sw .cs-ei.on .cs-eb > *:nth-child(6){animation-delay:360ms}
 .xp .dl.sw .cs-ei:not(.on) .cs-eh{animation:xe-rise .5s cubic-bezier(.33,1,.68,1) .2s both}
 @media (prefers-reduced-motion: reduce){.xe .eb > *,.xe .eh,.xp .dl .cs-eb > *,.xp .dl .cs-eh{animation:none!important}}
-/* accordion switch: keep the closing title on one line, fade it in once the card has shrunk, and fade the opening text in as the card grows */
+/* key decisions switch, matched to the Experience cards: the closing title stays on one line while its card resizes */
 .cs-ei.mv .cs-eh{white-space:nowrap}
-.cs-ei.mv:not(.on) .cs-eh{animation:cs-sw .35s ease-out .4s both!important}
-.cs-ei.mv.on .cs-eb > *{animation:cs-sw .45s ease-out .3s both!important}
-@keyframes cs-sw{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion: reduce){.cs-ei.mv .cs-eh,.cs-ei.mv.on .cs-eb > *{animation:none!important}}
 /* opened Experience card and case study decision: the same 32 padding on every side */
 .xe .ei.on .eb{padding:32px}
 .xe .estep{right:32px;top:38px}
