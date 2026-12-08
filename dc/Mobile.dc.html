@@ -3715,6 +3715,12 @@ function djLottie(){ if(window.lottie||document.getElementById('dj-lottie')) ret
 function djRun(vp){ var root=vp.querySelector('.djcs'); if(!root) return; djLottie();
   var M={Pt:[djRunPt,150],Nv:[djRunNv,120],Th:[djRunTh,100],Lot:[djRunLot,100],Cr:[function(el){ djRunCr(el); djRunGoLot(el); },100],Flip:[djRunFlip,100],Seg:[djRunSeg,100],Ov:[djRunOv,120],Nav:[djRunNav,80],Jump:[djRunJump,60],Dec:[djRunDec,60],Hw:[djRunHw,60],CovLot:[djRunGoLot,100]};
   [].forEach.call(root.querySelectorAll('[data-dj]'),function(el){ var m=M[el.getAttribute('data-dj')]; if(m&&!el._dj){ el._dj=1; setTimeout(function(){ if(el.isConnected) m[0](el); },m[1]); } }); }
+/* the card machine's moving screen carries over between the home card and the case study, frame for frame */
+function djLotOf(el){ var L=window.lottie; if(!L||!el||!L.getRegisteredAnimations) return []; return L.getRegisteredAnimations().filter(function(an){ return an.wrapper&&el.contains(an.wrapper); }); }
+function djLotSync(from,to){ var fa=djLotOf(from)[0]; if(!fa) return; djLotOf(to).forEach(function(an){ var go=function(){ an.goToAndPlay(fa.currentFrame,true); }; if(an.isLoaded) go(); else an.addEventListener('DOMLoaded',go); }); }
+function djLotNow(el,src){ if(!el||el._dj) return; el._dj=1; var L=window.lottie, fa=djLotOf(src)[0];
+  if(!L||!fa||!fa.animationData){ djRunGoLot(el); djLotSync(src,el); return; }
+  [].forEach.call(el.querySelectorAll('.go-lt'),function(c){ var an=L.loadAnimation({container:c,renderer:'svg',loop:true,autoplay:true,animationData:fa.animationData,rendererSettings:{preserveAspectRatio:'xMidYMid slice'}}); an.goToAndPlay(fa.currentFrame,true); }); }
 function csRun(vp, t0) {
   var SOFT = 'cubic-bezier(.22,1,.36,1)';
   var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -4847,6 +4853,16 @@ class Component extends DCLogic {
     ];
     if (dy) this._anims.push(vp.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0px)' }], { duration: D, easing: ease }));
     if (dy || root.classList.contains('mob')) this._anims.push(hero.animate([{ height: a.h + 'px' }, { height: hh + 'px' }], { duration: D, easing: ease }));
+    /* Dojo: the card machine on the card grows into the hero's card machine, its moving screen carried over */
+    /* Dojo: the hero starts as the card's exact box (the case study column is wider and centred), then grows into place */
+    if (i === 1) this._anims.push(hero.animate([{ width: a.w + 'px', transform: 'translateX(' + ((a.x + a.w / 2) - (hr.x + hw / 2)).toFixed(2) + 'px)' }, { width: hw + 'px', transform: 'none' }], { duration: D, easing: ease }));
+    var djc = i === 1 ? c.querySelector('.dj-cov-go') : null, djh = djc ? hero.querySelector('.dj-cov-go') : null;
+    if (djc && djh) {
+      var dfr = this.rel(djc), dtr = this.rel(djh), dhs = new DOMMatrix(getComputedStyle(djh).transform).a || 1;
+      var dst0 = 'translate(' + ((dfr.x + dfr.w / 2) - (dtr.x + dtr.w / 2)).toFixed(2) + 'px,' + (dfr.y - dtr.y).toFixed(2) + 'px) scale(' + (dhs * dfr.w / (dtr.w || 1)).toFixed(4) + ')';
+      this._anims.push(djh.animate([{ transform: dst0 }, { transform: 'scale(' + dhs + ')' }], { duration: D, easing: ease }));
+      djLotNow(djh.parentElement, djc);
+    }
     if (x) x.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: reduce ? 0 : 300, delay: reduce ? 0 : D * .55, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
     this.bgOut(reduce);
     this._csIo = i === 1 ? null : csRun(vp, Date.now());
@@ -4885,7 +4901,7 @@ class Component extends DCLogic {
       if (ci && ci.style.translate) { var tr0 = ci.style.translate; ci.style.translate = ''; try { ci.animate([{ translate: tr0 }, { translate: '0px 0px' }], { duration: D, easing: ease }); } catch (err) {} }
       var clip = function (q, r) { return 'inset(' + q.y.toFixed(1) + 'px ' + (W - q.x - q.w).toFixed(1) + 'px ' + (H - q.y - q.h).toFixed(1) + 'px ' + q.x.toFixed(1) + 'px round ' + r + 'px)'; };
       var fade = [].slice.call(vp.querySelectorAll('.pg > :not(.hero), .hero .x'));
-      fade.forEach(function (el) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 0 : 260, easing: 'ease-out', fill: 'forwards' }); });
+      fade.forEach(function (el) { el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: reduce ? 0 : 260, easing: 'ease-out', fill: 'forwards' }); });
       self.bgIn(reduce);
       if (ci && to && !(root && root.classList.contains('mob'))) {
         var hr = self.rel(hero), iw = ci.offsetWidth || 1;
@@ -4898,6 +4914,15 @@ class Component extends DCLogic {
       /* mobile: the page never moves; the case study's top card slides to wherever the card is and lands in it */
       if (hero && root && root.classList.contains('mob')) { var dyc = Math.round(a.y - self.rel(hero).y); if (dyc) vp.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(' + dyc + 'px)' }], { duration: D, easing: ease, fill: 'forwards' }); }
       if (hero && root && root.classList.contains('mob')) hero.animate([{ height: hero.offsetHeight + 'px' }, { height: a.h + 'px' }], { duration: D, easing: ease, fill: 'forwards' });
+      /* Dojo: the hero's card machine shrinks back into the card's, and the card picks up the screen where it is */
+      if (i === 1 && hero) { var dhr = self.rel(hero), dhx = (a.x + a.w / 2) - (dhr.x + dhr.w / 2); hero.animate([{ width: hero.offsetWidth + 'px', transform: 'none' }, { width: a.w + 'px', transform: 'translateX(' + dhx.toFixed(2) + 'px)' }], { duration: D, easing: ease, fill: 'forwards' }); }
+      var djc = (i === 1 && c) ? c.querySelector('.dj-cov-go') : null, djh = (djc && hero) ? hero.querySelector('.dj-cov-go') : null;
+      if (djc && djh) {
+        var dfr = self.rel(djc), dtr = self.rel(djh), dhs = new DOMMatrix(getComputedStyle(djh).transform).a || 1;
+        var dst1 = 'translate(' + ((dfr.x + dfr.w / 2) - (a.x + a.w / 2)).toFixed(2) + 'px,' + (dfr.y - dtr.y - (dyc || 0)).toFixed(2) + 'px) scale(' + (dhs * dfr.w / (dtr.w || 1)).toFixed(4) + ')';
+        djh.animate([{ transform: 'scale(' + dhs + ')' }, { transform: dst1 }], { duration: D, easing: ease, fill: 'forwards' });
+        djLotSync(djh, djc);
+      }
       var an = xp.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clip(a, 40) }], { duration: D, easing: ease, fill: 'forwards' });
       an.onfinish = function () {
         if (c) { c._n = 0; c.style.opacity = ''; c.style.visibility = ''; } /* lands flat and full colour, then eases into its curve */
