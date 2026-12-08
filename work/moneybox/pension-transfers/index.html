@@ -90,6 +90,7 @@ svg{display:block}
 
 /* Transfer Hub (Figma 31:243543) */
 #transfers .nav{position:relative}
+#transfers .top{padding-top:56px}
 #transfers .body{padding:24px 16px 24px}
 .tlist{display:flex;flex-direction:column;gap:16px}
 .tcard{background:#fff;border-radius:16px;padding:24px 16px}
@@ -101,7 +102,7 @@ svg{display:block}
 .tcard .r+.r{margin-top:16px}
 .tcard .r svg{width:24px;height:24px;flex:none}
 .tempty{background:#fff;border-radius:16px;padding:24px 16px;text-align:center}
-.tempty img{width:144px;height:144px;display:block;margin:0 auto}
+.tempty .lot{width:144px;height:144px;margin:0 auto}
 .tempty h3{font-weight:700;font-size:20px;line-height:28px;margin-top:24px}
 .tempty p{font-size:17px;line-height:24px;color:var(--sub);margin-top:16px;font-weight:400}
 .foot.fade{background:linear-gradient(rgba(235,243,245,0),var(--bg2) 24px);border-top:0;margin-top:-24px;padding-top:24px}
@@ -715,7 +716,7 @@ function renderTr(){
   var done=S.trTab==='done', h;
   $('#trTabs').classList.toggle('p',done); $$('#trTabs span').forEach(function(t){ t.classList.toggle('on',t.dataset.tr===(done?'done':'prog')); });
   $('#trFoot').classList.toggle('fade',!done);
-  if(done) h='<div class="tempty reveal"><img src="img/jar-empty.png" alt=""><h3>Looks like you don’t have any completed transfers</h3><p>All of your completed pension transfers will be displayed here.</p></div>';
+  if(done) h='<div class="tempty reveal"><div class="lot" id="emptyPot" aria-hidden="true"></div><h3>Looks like you don’t have any completed transfers</h3><p>All of your completed pension transfers will be displayed here.</p></div>';
   else h='<div class="tlist">'+S.transfers.map(function(p){
     var P=p.type==='personal';
     return '<div class="tcard reveal"><b>'+esc(P?p.provider:p.employer)+'</b><span class="tag">'+SYNC+'In progress</span><div class="hr"></div>'
@@ -723,6 +724,12 @@ function renderTr(){
       +(p.policy?'<div class="r">'+I.doc+'<span>'+esc(p.policy)+'</span></div>':'')+'</div>';
   }).join('')+'</div>';
   $('#trBody').innerHTML=h;
+  if(done) potAnim();
+}
+var potJson=null, potA=null;
+function potAnim(){ var c=$('#emptyPot'); if(!c||!window.lottie) return;
+  var go=function(){ if(potA) potA.destroy(); potA=lottie.loadAnimation({container:c,renderer:'svg',loop:!RM,autoplay:!RM,animationData:potJson}); if(RM) potA.goToAndStop(0,true); };
+  if(potJson) go(); else fetch('lottie/empty-pot.json').then(function(r){return r.json();}).then(function(j){ potJson=j; if($('#emptyPot')===c) go(); });
 }
 $$('#trTabs span').forEach(function(t){ t.onclick=function(){ if(S.trTab===t.dataset.tr) return; S.trTab=t.dataset.tr; renderTr(); }; });
 $('#hubCombine').onclick=function(){ if(S.transfers.length){ S.trTab='prog'; push('transfers'); } else push('start'); };
