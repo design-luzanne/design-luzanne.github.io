@@ -196,9 +196,9 @@ svg{display:block}
 .manual .fld{padding:0 16px}
 
 /* transfer disclaimer, an iOS modal sheet */
-.screen.modal{background:#000}
-.mtop{flex:none;padding-top:44px;background:#000}
-.mtop .nav{background:#fff;border-radius:10px 10px 0 0;height:60px;padding:16px 8px 0;align-items:flex-start}
+.screen.modal{background:#fff}
+.mtop{flex:none;padding-top:44px;background:#fff}
+.mtop .nav{background:#fff;height:60px;padding:16px 8px 0;align-items:flex-start}
 .modal .body{background:#fff}
 .disc{padding:24px 16px 40px}
 .disc h1{font-weight:700;font-size:20px;line-height:28px}
@@ -230,7 +230,7 @@ svg{display:block}
 .tl .st{display:flex;gap:16px}
 .tl .dot{width:24px;flex:none;display:flex;justify-content:center;padding-top:2px}
 .tl .dot svg{width:20px;height:20px}
-.tl .line{position:absolute;left:28px;top:36px;height:124px;width:1px;background:var(--t20)}
+.tl .line{position:absolute;left:27.5px;top:50px;height:118px;width:1px;background:var(--t20)}
 .tl b{display:block;font-weight:700;font-size:17px;line-height:24px}
 .tl p{font-size:14px;line-height:20px;margin-top:8px}
 .tl .st2{margin:16px 0 0 40px;padding-top:15px;border-top:1px solid rgba(0,97,121,.15);color:var(--sub);font-size:17px;line-height:24px;position:relative}
@@ -282,11 +282,11 @@ svg{display:block}
 #signature .land{position:absolute;left:50%;top:50%;width:844px;height:390px;margin:-195px 0 0 -422px;transform:rotate(-90deg);background:var(--bg2)}
 #signature .lnav{position:absolute;left:0;right:0;top:0;height:64px;padding:20px 16px 0;background:#fff;display:flex;align-items:center;justify-content:space-between}
 #signature .lnav b{font-weight:700;font-size:17px;line-height:24px}
-#sigPad{position:absolute;left:16px;top:88px;width:812px;height:226px;border:1px dashed var(--teal);border-radius:16px;background:#fff;overflow:hidden;touch-action:none;cursor:crosshair}
+#sigPad{position:absolute;left:16px;top:88px;width:764px;height:226px;border:1px dashed var(--teal);border-radius:16px;background:#fff;overflow:hidden;touch-action:none;cursor:crosshair}
 #sigPad canvas{position:absolute;inset:0;width:100%;height:100%}
 #sigClear{position:absolute;left:16px;top:15px;font-size:17px;line-height:24px;color:#7FE1DA;z-index:2;transition:color var(--dur-fast) var(--ease-soft)}
 #sigClear.on{color:var(--teal)}
-#sigGo{position:absolute;left:251px;top:330px;width:343px}
+#sigGo{position:absolute;left:226.5px;top:330px;width:343px}
 
 /* a tap that misses everything shows what can be tapped */
 #stage.hint button:not([disabled]),#stage.hint input{box-shadow:0 0 0 3px rgba(0,194,181,.35)}
@@ -658,8 +658,8 @@ stage.addEventListener('pointerdown',function(e){
 
 /* ---------- signature pad ---------- */
 var cv=$('#sigCanvas'), pad=$('#sigPad'), ctx=null, drawing=false, last=null, ink=0;
-function sizeCanvas(){ var r=Math.max(2,window.devicePixelRatio||1)*1.5; cv.width=812*r; cv.height=226*r; ctx=cv.getContext('2d'); ctx.scale(r,r); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#006179'; }
-function local(e){ var rc=pad.getBoundingClientRect(); return {x:(e.clientX-rc.left)/rc.width*812, y:(e.clientY-rc.top)/rc.height*226}; }
+function sizeCanvas(){ var r=Math.max(2,window.devicePixelRatio||1)*1.5; cv.width=764*r; cv.height=226*r; ctx=cv.getContext('2d'); ctx.scale(r,r); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#006179'; }
+function local(e){ var rc=pad.getBoundingClientRect(); return {x:(e.clientX-rc.left)/rc.width*764, y:(e.clientY-rc.top)/rc.height*226}; }
 pad.addEventListener('pointerdown',function(e){ if(e.target.id==='sigClear') return; if(!ctx) sizeCanvas(); pad.setPointerCapture(e.pointerId); drawing=true; last=local(e); });
 pad.addEventListener('pointermove',function(e){ if(!drawing) return; var p=local(e), d=Math.hypot(p.x-last.x,p.y-last.y); ctx.lineWidth=Math.max(2.4,4.6-d*.12); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; ink+=d;
   if(ink>40){ $('#sigGo').disabled=false; $('#sigClear').classList.add('on'); } });
