@@ -347,8 +347,6 @@ svg{display:block}
 #sigClear.on{color:var(--teal)}
 #sigGo{position:absolute;left:226.5px;top:330px;width:343px}
 
-/* a tap that misses everything shows what can be tapped */
-#stage.hint button:not([disabled]),#stage.hint input{box-shadow:0 0 0 3px rgba(0,194,181,.35)}
 
 @media (max-width:600px){body{padding-top:56px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -799,8 +797,6 @@ $('#sigGo').onclick=function(){ if($('#sigGo').disabled||busy) return; busy=true
 stage.addEventListener('click',function(e){
   var b=e.target.closest('[data-back]'); if(b){ pop(); return; }
   var g=e.target.closest('[data-go]'); if(g&&!g.disabled){ push(g.dataset.go); return; }
-  if(e.target.closest('button,input,label,.kbd,#sigPad,.sheet,.alert,.tabs span,.tcard,.srow,[data-noop]')) return;
-  stage.classList.add('hint'); setTimeout(function(){ stage.classList.remove('hint'); },500);
 });
 
 function restart(){ clearTimeout(timer); closeSheet(); hideKbd(); clearSig(); busy=false;
