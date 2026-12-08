@@ -1462,7 +1462,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .sxcs .chips{display:flex;flex-wrap:wrap;gap:8px}
 .sxcs .chip{height:40px;padding:0 16px;border-radius:999px;background:var(--background-surface);display:inline-flex;align-items:center}
 .sxcs .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.sxcs .step{height:400px;padding:32px;border-radius:32px;background:var(--background-surface-subtle);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.sxcs .step{height:auto;min-height:400px;padding:32px;border-radius:32px;background:var(--background-surface-subtle);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
 .sxcs .ico{width:56px;height:56px;border-radius:999px;background:var(--background-surface);display:grid;place-items:center}
 .sxcs .fact{border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:20px}
 .sxcs .dots{display:flex;gap:4px}
@@ -3352,7 +3352,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .djcs .hn .num{transition:background .3s cubic-bezier(.22,1,.36,1),color .3s cubic-bezier(.22,1,.36,1)}
 .djcs .hn.on .num{background:var(--background-inverse);color:var(--text-on-inverse)}
 .djcs .jl{border:0;font:inherit;color:inherit;text-align:left;width:100%}
-.djcs .steps.ov .step{height:280px}
+.djcs .steps.ov .step{height:auto;min-height:280px}
 .djcs .steps.ov .headline{display:block;font-size:28px;line-height:36px;letter-spacing:-0.2px}
 .djcs .jl .body{display:block}
 .djcs .jl{cursor:pointer;transition:transform .6s cubic-bezier(.22,1,.36,1)}
@@ -3381,7 +3381,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .djcs .two{grid-template-columns:1fr;gap:16px}
 .djcs .hd .display{font-size:28px;line-height:36px;letter-spacing:-0.2px}
 .djcs .steps{grid-template-columns:1fr}
-.djcs .steps.ov .step{height:auto;padding:24px;gap:24px}
+.djcs .steps.ov .step{height:auto;min-height:0;padding:24px;gap:24px}
 .djcs .steps.ov .headline{font-size:24px;line-height:32px}
 .djcs .sec{display:flex;flex-direction:column;gap:24px}
 .djcs .lc{padding:0}
