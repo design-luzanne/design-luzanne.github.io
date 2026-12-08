@@ -216,7 +216,7 @@ svg{display:block}
 .doc b{display:block;font-weight:700;font-size:15px;line-height:20px;margin-bottom:8px}
 .doc small{display:block;font-size:14px;line-height:20px;color:var(--sub)}
 .sighero{background:#fff;padding:24px 16px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.sighero img{width:280px;height:144px;display:block}
+.sighero .robot{width:280px;height:160px}
 .sighero h1{font-weight:700;font-size:24px;line-height:28px;margin-top:24px}
 .sighero p{font-size:14px;line-height:20px;color:var(--sub);margin-top:16px}
 .sighero .tert{margin-top:16px}
@@ -264,6 +264,7 @@ svg{display:block}
 #loa li{list-style:none;display:flex;gap:16px;font-size:16px;line-height:24px}
 #loa li svg{width:24px;height:24px;flex:none}
 #loa .ban{position:absolute;left:0;right:0;top:448px;height:88px;background:#3897F9;display:flex;align-items:center;gap:16px;padding:0 16px}
+#loa .ban svg{width:24px;height:24px;flex:none}
 #loa .ban p{font-weight:700;font-size:15px;line-height:20px;color:#fff}
 
 /* keyboard (iOS, from the Figma file) */
@@ -412,7 +413,7 @@ svg{display:block}
 <section class="screen" id="sigintro">
   <div class="top"><div class="nav"><button class="ib" data-back aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.7634 6.22922C15.448 5.92359 14.9366 5.92359 14.6212 6.22922L9.23657 11.4466C9.0851 11.5934 9 11.7924 9 12C9 12.2076 9.0851 12.4066 9.23657 12.5534L14.6212 17.7708C14.9366 18.0764 15.448 18.0764 15.7634 17.7708C16.0789 17.4652 16.0789 16.9696 15.7634 16.664L10.9499 12L15.7634 7.336C16.0789 7.03037 16.0789 6.53485 15.7634 6.22922Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/></svg></button><button class="ib" data-noop aria-label="Help"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 19.2499V12C20 7.58173 16.4183 4 12 4C7.58173 4 4 7.58173 4 12C4 16.4183 7.58173 20 12 20H19.2498C19.664 20 20 19.6642 20 19.2499ZM12.8474 16.0095C12.8474 16.4773 12.4682 16.8566 12.0004 16.8566C11.5326 16.8566 11.1533 16.4773 11.1533 16.0095C11.1533 15.5417 11.5326 15.1625 12.0004 15.1625C12.4682 15.1625 12.8474 15.5417 12.8474 16.0095ZM10.495 10.0864C10.495 10.0867 10.4949 10.0871 10.495 10.0864C10.4474 10.496 10.0776 10.791 9.66718 10.7454C9.2555 10.6997 8.95885 10.3289 9.00459 9.91718L9.75 10C9.00459 9.91718 9.00455 9.91751 9.00459 9.91718L9.00474 9.91579L9.00492 9.91419L9.00537 9.91036L9.00661 9.90019L9.01062 9.87021C9.01401 9.84608 9.01894 9.81373 9.02583 9.77432C9.03955 9.6957 9.06123 9.58782 9.09431 9.46022C9.15971 9.20799 9.27364 8.86311 9.46938 8.51077C9.87007 7.78953 10.6475 7 12 7C13.1655 7 13.9927 7.37442 14.4853 8.06407C14.9405 8.7014 15 9.4664 15 10C15 11.0361 14.4087 12.0818 13.2501 12.5295C13.0797 12.5953 12.9396 12.6903 12.8517 12.787C12.7685 12.8784 12.75 12.9483 12.75 13V13.25C12.75 13.6642 12.4142 14 12 14C11.5858 14 11.25 13.6642 11.25 13.25V13C11.25 11.989 12.0749 11.3755 12.7095 11.1303C13.2445 10.9236 13.5 10.4665 13.5 10C13.5 9.5336 13.4345 9.1736 13.2647 8.93593C13.1323 8.75058 12.8345 8.5 12 8.5C11.3525 8.5 11.0049 8.83547 10.7806 9.23923C10.6639 9.44939 10.5903 9.66701 10.5463 9.83666C10.5247 9.91999 10.5112 9.98789 10.5035 10.0323C10.4996 10.0544 10.4972 10.0704 10.496 10.0793L10.495 10.0864Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/></svg></button></div></div>
   <div class="body">
-    <div class="sighero"><img src="img/signature-illustration.png" alt=""><h1>Add your signature</h1><p>Fast track your pension transfer with your signature. We can get in touch with your provider(s) for you, though it may take them several weeks to respond.</p><button class="tert" id="loaOpen">What will my signature be used for?</button></div>
+    <div class="sighero"><div class="lot robot" data-lot="robot" aria-hidden="true"></div><h1>Add your signature</h1><p>Fast track your pension transfer with your signature. We can get in touch with your provider(s) for you, though it may take them several weeks to respond.</p><button class="tert" id="loaOpen">What will my signature be used for?</button></div>
   </div>
   <div class="foot plain"><button class="btn" data-go="signature">Add signature</button><button class="btn sec2" id="noSig">Don’t use signature</button></div>
 </section>
@@ -480,7 +481,7 @@ var anims={};
 function lotLoad(){ if(!window.lottie) return;
   $$('[data-lot]').forEach(function(c){ var n=c.getAttribute('data-lot');
     fetch('lottie/'+n+'.json').then(function(r){return r.json();}).then(function(j){
-      anims[n]=lottie.loadAnimation({container:c,renderer:'svg',loop:n==='loading',autoplay:false,animationData:j});
+      anims[n]=lottie.loadAnimation({container:c,renderer:'svg',loop:n==='loading'||n==='robot',autoplay:false,animationData:j});
       var s=c.closest('.screen'); if(s&&s.classList.contains('on')) play(s);
     });
   });
