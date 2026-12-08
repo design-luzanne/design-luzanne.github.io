@@ -71,7 +71,9 @@ svg{display:block}
 .tabs{display:flex;height:51px;position:relative}
 .tabs span{flex:1;text-align:center;padding-top:12px;font-size:17px;line-height:24px;color:var(--sub)}
 .tabs span.on{color:var(--ink)}
-.tabs i{position:absolute;left:0;bottom:2px;width:195px;height:2px;background:var(--ink)}
+.tabs span{cursor:pointer;transition:color var(--dur-fast) var(--ease-soft)}
+.tabs i{position:absolute;left:0;bottom:2px;width:195px;height:2px;background:var(--ink);transition:transform var(--dur-base) var(--ease-snap)}
+.tabs.p i{transform:translateX(195px)}
 
 .body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;position:relative}
 .body::-webkit-scrollbar{display:none}
@@ -241,6 +243,14 @@ svg{display:block}
 .dim.on{opacity:1;pointer-events:auto}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;z-index:71;transform:translateY(105%);transition:transform var(--dur-base) var(--ease-snap);visibility:hidden}
 .sheet.on{transform:none;visibility:visible}
+.alert{position:absolute;left:60px;top:50%;width:270px;margin-top:-88px;background:#fff;border-radius:14px;overflow:hidden;z-index:71;text-align:center;opacity:0;transform:scale(1.1);visibility:hidden;transition:opacity var(--dur-fast) var(--ease-soft),transform var(--dur-fast) var(--ease-snap),visibility 0s linear var(--dur-fast)}
+.alert.on{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+.alert h3{font-weight:700;font-size:17px;line-height:24px;padding:16px 16px 4px}
+.alert p{font-size:17px;line-height:24px;padding:0 16px 16px}
+.alert .ab2{display:flex;height:44px}
+.alert .ab2 button{flex:1;font-size:17px;line-height:20px}
+.alert .ab2 .c{background:#D9E7EB;color:var(--ink)}
+.alert .ab2 .k{background:var(--teal);color:#fff;font-weight:700}
 #skip{padding:24px 16px 50px}
 #skip h3{font-weight:700;font-size:17px;line-height:24px}
 #skip p{font-size:16px;line-height:24px;margin-top:16px}
@@ -330,9 +340,9 @@ svg{display:block}
 
 <!-- 3 Employer's information -->
 <section class="screen" id="employer">
-  <div class="top tabbed"><div class="nav"><button class="ib" data-back aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.7803 6.21967C18.0732 6.51256 18.0732 6.98744 17.7803 7.28033L7.28033 17.7803C6.98744 18.0732 6.51256 18.0732 6.21967 17.7803C5.92678 17.4874 5.92678 17.0126 6.21967 16.7197L16.7197 6.21967C17.0126 5.92678 17.4874 5.92678 17.7803 6.21967Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/><path d="M6.21967 6.21967C6.51256 5.92678 6.98744 5.92678 7.28033 6.21967L17.7803 16.7197C18.0732 17.0126 18.0732 17.4874 17.7803 17.7803C17.4874 18.0732 17.0126 18.0732 16.7197 17.7803L6.21967 7.28033C5.92678 6.98744 5.92678 6.51256 6.21967 6.21967Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/></svg></button><button class="ib" data-noop aria-label="Help"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 19.2499V12C20 7.58173 16.4183 4 12 4C7.58173 4 4 7.58173 4 12C4 16.4183 7.58173 20 12 20H19.2498C19.664 20 20 19.6642 20 19.2499ZM12.8474 16.0095C12.8474 16.4773 12.4682 16.8566 12.0004 16.8566C11.5326 16.8566 11.1533 16.4773 11.1533 16.0095C11.1533 15.5417 11.5326 15.1625 12.0004 15.1625C12.4682 15.1625 12.8474 15.5417 12.8474 16.0095ZM10.495 10.0864C10.495 10.0867 10.4949 10.0871 10.495 10.0864C10.4474 10.496 10.0776 10.791 9.66718 10.7454C9.2555 10.6997 8.95885 10.3289 9.00459 9.91718L9.75 10C9.00459 9.91718 9.00455 9.91751 9.00459 9.91718L9.00474 9.91579L9.00492 9.91419L9.00537 9.91036L9.00661 9.90019L9.01062 9.87021C9.01401 9.84608 9.01894 9.81373 9.02583 9.77432C9.03955 9.6957 9.06123 9.58782 9.09431 9.46022C9.15971 9.20799 9.27364 8.86311 9.46938 8.51077C9.87007 7.78953 10.6475 7 12 7C13.1655 7 13.9927 7.37442 14.4853 8.06407C14.9405 8.7014 15 9.4664 15 10C15 11.0361 14.4087 12.0818 13.2501 12.5295C13.0797 12.5953 12.9396 12.6903 12.8517 12.787C12.7685 12.8784 12.75 12.9483 12.75 13V13.25C12.75 13.6642 12.4142 14 12 14C11.5858 14 11.25 13.6642 11.25 13.25V13C11.25 11.989 12.0749 11.3755 12.7095 11.1303C13.2445 10.9236 13.5 10.4665 13.5 10C13.5 9.5336 13.4345 9.1736 13.2647 8.93593C13.1323 8.75058 12.8345 8.5 12 8.5C11.3525 8.5 11.0049 8.83547 10.7806 9.23923C10.6639 9.44939 10.5903 9.66701 10.5463 9.83666C10.5247 9.91999 10.5112 9.98789 10.5035 10.0323C10.4996 10.0544 10.4972 10.0704 10.496 10.0793L10.495 10.0864Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/></svg></button></div><div class="tabs"><span class="on">Workplace</span><span>Personal</span><i></i></div></div>
+  <div class="top tabbed"><div class="nav"><button class="ib" data-back aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.7803 6.21967C18.0732 6.51256 18.0732 6.98744 17.7803 7.28033L7.28033 17.7803C6.98744 18.0732 6.51256 18.0732 6.21967 17.7803C5.92678 17.4874 5.92678 17.0126 6.21967 16.7197L16.7197 6.21967C17.0126 5.92678 17.4874 5.92678 17.7803 6.21967Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/><path d="M6.21967 6.21967C6.51256 5.92678 6.98744 5.92678 7.28033 6.21967L17.7803 16.7197C18.0732 17.0126 18.0732 17.4874 17.7803 17.7803C17.4874 18.0732 17.0126 18.0732 16.7197 17.7803L6.21967 7.28033C5.92678 6.98744 5.92678 6.51256 6.21967 6.21967Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/></svg></button><button class="ib" data-noop aria-label="Help"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 19.2499V12C20 7.58173 16.4183 4 12 4C7.58173 4 4 7.58173 4 12C4 16.4183 7.58173 20 12 20H19.2498C19.664 20 20 19.6642 20 19.2499ZM12.8474 16.0095C12.8474 16.4773 12.4682 16.8566 12.0004 16.8566C11.5326 16.8566 11.1533 16.4773 11.1533 16.0095C11.1533 15.5417 11.5326 15.1625 12.0004 15.1625C12.4682 15.1625 12.8474 15.5417 12.8474 16.0095ZM10.495 10.0864C10.495 10.0867 10.4949 10.0871 10.495 10.0864C10.4474 10.496 10.0776 10.791 9.66718 10.7454C9.2555 10.6997 8.95885 10.3289 9.00459 9.91718L9.75 10C9.00459 9.91718 9.00455 9.91751 9.00459 9.91718L9.00474 9.91579L9.00492 9.91419L9.00537 9.91036L9.00661 9.90019L9.01062 9.87021C9.01401 9.84608 9.01894 9.81373 9.02583 9.77432C9.03955 9.6957 9.06123 9.58782 9.09431 9.46022C9.15971 9.20799 9.27364 8.86311 9.46938 8.51077C9.87007 7.78953 10.6475 7 12 7C13.1655 7 13.9927 7.37442 14.4853 8.06407C14.9405 8.7014 15 9.4664 15 10C15 11.0361 14.4087 12.0818 13.2501 12.5295C13.0797 12.5953 12.9396 12.6903 12.8517 12.787C12.7685 12.8784 12.75 12.9483 12.75 13V13.25C12.75 13.6642 12.4142 14 12 14C11.5858 14 11.25 13.6642 11.25 13.25V13C11.25 11.989 12.0749 11.3755 12.7095 11.1303C13.2445 10.9236 13.5 10.4665 13.5 10C13.5 9.5336 13.4345 9.1736 13.2647 8.93593C13.1323 8.75058 12.8345 8.5 12 8.5C11.3525 8.5 11.0049 8.83547 10.7806 9.23923C10.6639 9.44939 10.5903 9.66701 10.5463 9.83666C10.5247 9.91999 10.5112 9.98789 10.5035 10.0323C10.4996 10.0544 10.4972 10.0704 10.496 10.0793L10.495 10.0864Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/></svg></button></div><div class="tabs" id="empTabs"><span class="on" data-tab="work">Workplace</span><span data-tab="personal">Personal</span><i></i></div></div>
   <div class="body">
-    <div class="infocard"><h1>Add your employer’s information</h1><p>A workplace pension is set up by your employer. Add the name of your former employer and pension provider to get started.</p></div>
+    <div class="infocard"><h1 id="empH">Add your employer’s information</h1><p id="empP">A workplace pension is set up by your employer. Add the name of your former employer and pension provider to get started.</p></div>
     <div class="sec" id="empBody"></div>
   </div>
   <div class="foot"><button class="btn" id="empGo" disabled>Add pension</button></div>
@@ -437,6 +447,7 @@ svg{display:block}
 
 <div class="kbd" id="kbd"></div>
 <div class="dim" id="dim"></div>
+<div class="alert" id="swAlert" role="alertdialog" aria-labelledby="swT"><h3 id="swT">Change to personal</h3><p>Are you sure? All the information you’ve added so far will be lost if you change.</p><div class="ab2"><button class="c" id="swNo">Cancel</button><button class="k" id="swYes">Confirm</button></div></div>
 <div class="sheet" id="skip" role="dialog" aria-label="Continuing without a policy number"><h3>Continuing without a policy number</h3><p>Please note if you continue without a policy number, it could delay the progress.</p><div class="two"><button class="btn outline" id="skipNo">Cancel</button><button class="btn" id="skipYes">Continue</button></div></div>
 <div class="sheet" id="loa" role="dialog" aria-label="What will my signature be used for?"><button class="ib x" id="loaX" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.7803 6.21967C18.0732 6.51256 18.0732 6.98744 17.7803 7.28033L7.28033 17.7803C6.98744 18.0732 6.51256 18.0732 6.21967 17.7803C5.92678 17.4874 5.92678 17.0126 6.21967 16.7197L16.7197 6.21967C17.0126 5.92678 17.4874 5.92678 17.7803 6.21967Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/><path d="M6.21967 6.21967C6.51256 5.92678 6.98744 5.92678 7.28033 6.21967L17.7803 16.7197C18.0732 17.0126 18.0732 17.4874 17.7803 17.7803C17.4874 18.0732 17.0126 18.0732 16.7197 17.7803L6.21967 7.28033C5.92678 6.98744 5.92678 6.51256 6.21967 6.21967Z" fill-rule="evenodd" clip-rule="evenodd" fill="#00C2B5"/></svg></button><h3>What will my signature be used for?</h3><p class="lead">We'll use your signed letter of authority to request your policy details from your provider.</p><button class="tert" data-noop>View example document</button>
   <ul><li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.75 6.5C6.05964 6.5 5.5 7.05964 5.5 7.75V16.25C5.5 16.9404 6.05964 17.5 6.75 17.5H17.25C17.9404 17.5 18.5 16.9404 18.5 16.25V7.75C18.5 7.05964 17.9404 6.5 17.25 6.5H6.75ZM4 7.75C4 6.23122 5.23122 5 6.75 5H17.25C18.7688 5 20 6.23122 20 7.75V16.25C20 17.7688 18.7688 19 17.25 19H6.75C5.23122 19 4 17.7688 4 16.25V7.75Z" fill-rule="evenodd" clip-rule="evenodd" fill="#498E9F"/><path d="M4.93826 6.00308C5.21271 5.69283 5.68669 5.66381 5.99694 5.93826L12 11.2487L18.0031 5.93826C18.3133 5.66381 18.7873 5.69283 19.0618 6.00308C19.3362 6.31332 19.3072 6.78731 18.9969 7.06176L12.4969 12.8118C12.2132 13.0628 11.7868 13.0628 11.5031 12.8118L5.00308 7.06176C4.69283 6.78731 4.66381 6.31332 4.93826 6.00308Z" fill-rule="evenodd" clip-rule="evenodd" fill="#498E9F"/></svg><span>Once we've sent this letter to your provider, we'll need to wait for their response before we can then complete your transfer request for you.</span></li><li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5.5C8.41015 5.5 5.5 8.41015 5.5 12C5.5 15.5899 8.41015 18.5 12 18.5C15.5899 18.5 18.5 15.5899 18.5 12C18.5 8.41015 15.5899 5.5 12 5.5ZM4 12C4 7.58172 7.58172 4 12 4C16.4183 4 20 7.58172 20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="#498E9F"/><path d="M12 7.25C12.4142 7.25 12.75 7.58579 12.75 8V11.6893L14.5303 13.4697C14.8232 13.7626 14.8232 14.2374 14.5303 14.5303C14.2374 14.8232 13.7626 14.8232 13.4697 14.5303L11.25 12.3107V8C11.25 7.58579 11.5858 7.25 12 7.25Z" fill-rule="evenodd" clip-rule="evenodd" fill="#498E9F"/></svg><span>The whole process can take several weeks.</span></li><li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.62137 6.58095C8.15903 5.46265 10.1402 5 12 5C13.8598 5 15.841 5.46265 17.3786 6.58095C18.9473 7.72178 20 9.50953 20 12C20 14.4905 18.9473 16.2782 17.3786 17.4191C15.841 18.5374 13.8598 19 12 19C11.4329 19 10.8581 18.9571 10.2903 18.867C10.1061 18.8378 9.93543 18.8377 9.78217 18.8664L6.57473 19.4679C5.36503 19.6947 4.30539 18.6349 4.53219 17.4253L4.79439 16.0269C4.85128 15.7234 4.78607 15.368 4.60922 14.9813M6.62137 6.58095C5.05273 7.72178 4 9.50953 4 12L6.62137 6.58095ZM7.50363 7.79405C6.70057 8.37809 6.06345 9.18305 5.73775 10.2699C5.68288 10.453 5.63684 10.6442 5.60035 10.8436C5.53479 11.2017 5.5 11.5866 5.5 12C5.5 12.9325 5.67735 13.7106 5.97324 14.3573C6.22627 14.9104 6.40222 15.5912 6.26869 16.3033L6.00649 17.7017C5.97409 17.8745 6.12552 18.0259 6.2983 17.9935L9.50559 17.3922C9.85653 17.3263 10.2029 17.3344 10.5253 17.3856C11.0119 17.4627 11.5079 17.5 12 17.5C13.6402 17.5 15.284 17.0876 16.4964 16.2059C17.6777 15.3468 18.5 14.0095 18.5 12C18.5 9.99047 17.6777 8.65322 16.4964 7.79405C15.284 6.91235 13.6402 6.5 12 6.5C10.3598 6.5 8.71597 6.91235 7.50363 7.79405ZM4 12C4 13.127 4.21545 14.1207 4.60922 14.9813L4 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="#498E9F"/><path d="M4.60922 14.9813L5.60035 10.8436C5.63684 10.6442 5.68288 10.453 5.73775 10.2699L6.62137 6.58095L4 12L4.60922 14.9813Z" fill="#498E9F"/><path d="M8 12C8 11.4478 8.44769 11 9 11C9.55231 11 10 11.4478 10 12C10 12.5522 9.55231 13 9 13C8.44769 13 8 12.5522 8 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="#498E9F"/><path d="M11 12C11 11.4478 11.4478 11 12 11C12.5522 11 13 11.4478 13 12C13 12.5522 12.5522 13 12 13C11.4478 13 11 12.5522 11 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="#498E9F"/><path d="M14 12C14 11.4478 14.4478 11 15 11C15.5522 11 16 11.4478 16 12C16 12.5522 15.5522 13 15 13C14.4478 13 14 12.5522 14 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="#498E9F"/></svg><span>We'll keep you in the loop with any updates to your transfer in the meantime.</span></li></ul>
@@ -521,20 +532,30 @@ function top(){ return stack[stack.length-1]; }
 function renderAdd(){
   var h='<button class="dash" id="addOne"><span>'+(S.pensions.length?'Add another pension':'Add a pension')+'</span>'+I.plusc+'</button>';
   S.pensions.forEach(function(p,i){
-    h+='<div class="card pcard reveal"><div class="row"><b>'+esc(p.employer)+'</b><button class="ib" data-edit="'+i+'" aria-label="Edit">'+I.pencil+'</button></div><div class="hr s"></div>'
+    if(p.type==='personal') h+='<div class="card pcard reveal"><div class="row"><b>'+esc(p.provider)+'</b><button class="ib" data-edit="'+i+'" aria-label="Edit">'+I.pencil+'</button></div>'+(p.policy?'<div class="hr s"></div><div class="row">'+I.doc+'<span>'+esc(p.policy)+'</span></div>':'')+'</div>';
+    else h+='<div class="card pcard reveal"><div class="row"><b>'+esc(p.employer)+'</b><button class="ib" data-edit="'+i+'" aria-label="Edit">'+I.pencil+'</button></div><div class="hr s"></div>'
       +'<div class="row">'+I.user+'<span>'+esc(p.provider)+'</span></div>'+(p.policy?'<div class="row">'+I.doc+'<span>'+esc(p.policy)+'</span></div>':'')+'</div>';
   });
   $('#addList').innerHTML=h;
-  $('#addOne').onclick=function(){ S.d={employer:'',provider:'',policy:''}; S.edit=null; push('employer'); };
-  $$('[data-edit]',$('#addList')).forEach(function(b){ b.onclick=function(){ var i=+b.dataset.edit, p=S.pensions[i]; S.d={employer:p.employer,provider:p.provider,policy:p.policy}; S.edit=i; push('employer'); }; });
+  $('#addOne').onclick=function(){ S.d={type:'work',employer:'',provider:'',policy:''}; S.edit=null; push('employer'); };
+  $$('[data-edit]',$('#addList')).forEach(function(b){ b.onclick=function(){ var i=+b.dataset.edit, p=S.pensions[i]; S.d={type:p.type||'work',employer:p.employer,provider:p.provider,policy:p.policy}; S.edit=i; push('employer'); }; });
   $('#addGo').disabled=!S.pensions.length;
 }
 $('#addGo').onclick=function(){ if(S.pensions.length) push('important'); };
 
 /* employer's information card */
+var TXT={work:['Add your employer’s information','A workplace pension is set up by your employer. Add the name of your former employer and pension provider to get started.'],personal:['Add your provider’s information','A personal or private pension is one set up by you, instead of your employer. Add the name of your pension provider to get started.']};
+function polPart(d){ return !d.policy?'<button class="dash in lg" id="polAdd"><span>Add policy number (optional)</span>'+I.plusc2+'</button><div class="gap24"></div><div class="note"><span class="ic">'+I.info+'</span><p>Fast track your pension! Add your policy number to reduce the time it takes to combine by half.</p></div>'
+  :'<div class="row">'+I.check+'<b>'+esc(d.policy)+'</b><button class="ib" id="edPol" aria-label="Edit policy number">'+I.pencil+'</button></div>'; }
 function renderEmp(){
-  var d=S.d, h;
-  if(!d.employer){ h='<button class="dash" id="empAdd"><span>Add your employer</span>'+I.plusc+'</button>'; }
+  var d=S.d, h, P=d.type==='personal';
+  $('#empTabs').classList.toggle('p',P); $$('#empTabs span').forEach(function(t){ t.classList.toggle('on',t.dataset.tab===(P?'personal':'work')); });
+  $('#empH').textContent=TXT[P?'personal':'work'][0]; $('#empP').textContent=TXT[P?'personal':'work'][1];
+  if(P){
+    if(!d.provider) h='<button class="dash" id="provAdd"><span>Add your provider</span>'+I.plusc+'</button>';
+    else h='<div class="card pcard reveal"><div class="row">'+I.check+'<b>'+esc(d.provider)+'</b><button class="ib" id="edProv" aria-label="Edit provider">'+I.pencil+'</button></div><div class="hr"></div>'+polPart(d)+'</div>';
+  }
+  else if(!d.employer){ h='<button class="dash" id="empAdd"><span>Add your employer</span>'+I.plusc+'</button>'; }
   else {
     h='<div class="card pcard reveal"><div class="row">'+I.check+'<b>'+esc(d.employer)+'</b><button class="ib" id="edEmp" aria-label="Edit employer">'+I.pencil+'</button></div><div class="hr"></div>';
     if(!d.provider) h+='<button class="dash in" id="provAdd"><span>Add pension provider</span>'+I.plusc+'</button><div class="gap24"></div><div class="note"><span class="ic">'+I.info+'</span><p>You can find your provider details in an annual statement or communication from your former employer.</p></div>';
@@ -550,9 +571,15 @@ function renderEmp(){
   on('empAdd',function(){ push('esearch'); }); on('edEmp',function(){ push('esearch'); });
   on('provAdd',function(){ push('providers'); }); on('edProv',function(){ push('providers'); });
   on('polAdd',function(){ push('policy'); }); on('edPol',function(){ push('policy'); });
-  $('#empGo').disabled=!(d.employer&&d.provider);
+  $('#empGo').disabled=!(P?d.provider:(d.employer&&d.provider));
 }
-function savePension(){ var p={employer:S.d.employer,provider:S.d.provider,policy:S.d.policy};
+function setType(t){ S.d={type:t,employer:'',provider:'',policy:''}; renderEmp(); }
+$$('#empTabs span').forEach(function(t){ t.onclick=function(){ var to=t.dataset.tab; if(to===(S.d.type||'work')) return;
+  if(S.d.employer||S.d.provider||S.d.policy){ $('#swT').textContent=to==='personal'?'Change to personal':'Change to workplace'; $('#swAlert').dataset.to=to; openSheet('swAlert'); }
+  else setType(to); }; });
+$('#swNo').onclick=closeSheet;
+$('#swYes').onclick=function(){ var to=$('#swAlert').dataset.to; closeSheet(); setType(to); };
+function savePension(){ var p={type:S.d.type||'work',employer:S.d.employer,provider:S.d.provider,policy:S.d.policy};
   if(S.edit!=null) S.pensions[S.edit]=p; else S.pensions.push(p); S.edit=null; popTo('add'); }
 $('#empGo').onclick=function(){ if($('#empGo').disabled) return; if(!S.d.policy) openSheet('skip'); else savePension(); };
 $('#skipNo').onclick=closeSheet;
@@ -675,7 +702,7 @@ $('#sigGo').onclick=function(){ if($('#sigGo').disabled||busy) return; busy=true
 stage.addEventListener('click',function(e){
   var b=e.target.closest('[data-back]'); if(b){ pop(); return; }
   var g=e.target.closest('[data-go]'); if(g&&!g.disabled){ push(g.dataset.go); return; }
-  if(e.target.closest('button,input,label,.kbd,#sigPad,.sheet,.srow,[data-noop]')) return;
+  if(e.target.closest('button,input,label,.kbd,#sigPad,.sheet,.alert,.tabs span,.srow,[data-noop]')) return;
   stage.classList.add('hint'); setTimeout(function(){ stage.classList.remove('hint'); },500);
 });
 
