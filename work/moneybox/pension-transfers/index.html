@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moneybox pension transfers · prototype</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  /* Lu motion tokens */
+  --ease-soft:cubic-bezier(.22,1,.36,1);--ease-glide:cubic-bezier(.65,0,.35,1);--ease-snap:cubic-bezier(.32,.72,0,1);
+  --dur-fast:300ms;--dur-base:600ms;--dur-slow:860ms;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:#F7F7F7;display:flex;align-items:center;justify-content:center;font:500 13px/16px system-ui,-apple-system,"Helvetica Neue",sans-serif;color:#555}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.restart{position:fixed;left:16px;top:16px;z-index:10;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#EDEDED;color:#333;transition:background var(--dur-fast) var(--ease-soft)}
+.restart:hover{background:#E4E4E4}
+.restart:focus-visible{outline:2px solid #333;outline-offset:2px}
+
+/* Device: Lu Portfolio Bento design system, iPhone (3px per mm, no side buttons) */
+#fit{flex:none;transform-origin:center center}
+#rot{transition:transform var(--dur-slow) var(--ease-soft)}
+#rot.land{transform:rotate(90deg)}
+.lu-device-wrap{position:relative;flex:none}
+.lu-device{position:absolute;left:0;top:0;transform-origin:0 0;--dev-band:#d4d5d8;--dev-edge:rgba(255,255,255,.6);--dev-glass:#0b0b0c}
+.lu-device i{display:block}
+.lu-dev-body{position:absolute;box-sizing:border-box;padding:3px;background:var(--dev-band);box-shadow:inset 0 0 0 1px var(--dev-edge)}
+.lu-dev-glass{position:relative;box-sizing:border-box;height:100%;background:var(--dev-glass)}
+.lu-dev-screen{position:relative;overflow:hidden;height:100%;background:#fff}
+.lu-dev-iphone{width:216px;height:450px}
+.lu-dev-iphone .lu-dev-body{left:0;top:0;width:216px;height:450px;border-radius:38px}
+.lu-dev-iphone .lu-dev-glass{padding:6px;border-radius:35px}
+.lu-dev-iphone .lu-dev-screen{border-radius:29px;isolation:isolate}
+.lu-dev-island{position:absolute;left:69px;top:8px;width:60px;height:18px;border-radius:999px;background:var(--dev-glass);z-index:50}
+
+/* the 390 x 844 prototype, set into the 198 x 432 screen */
+#stage{position:absolute;left:-.8px;top:0;width:390px;height:844px;transform-origin:0 0;transform:scale(.511848);overflow:hidden;background:#fff;user-select:none;-webkit-user-select:none}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:#fff;visibility:hidden;will-change:transform}
+.scr::-webkit-scrollbar{display:none}
+.scr.on{visibility:visible}
+.scr .pg{position:relative;width:390px}
+.scr .pg>img{display:block;width:390px;-webkit-user-drag:none}
+.hs{position:absolute;border-radius:10px;transition:background var(--dur-fast) var(--ease-soft)}
+.hs:focus-visible{outline:2px solid #00C2B5;outline-offset:1px}
+#stage.hint .hs{background:rgba(0,194,181,.16)}
+.shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:20}
+.lot{position:absolute;pointer-events:none}
+
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:30;transition:opacity var(--dur-base) var(--ease-soft)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;bottom:0;width:390px;z-index:31;transform:translateY(100%);transition:transform var(--dur-base) var(--ease-snap);visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.sheet img{display:block;width:390px}
+#skip{bottom:32px}
+
+/* signature: landscape content inside the portrait screen */
+#signature .land{position:absolute;left:50%;top:50%;width:844px;height:390px;margin:-195px 0 0 -422px;transform:rotate(-90deg);background:#fff}
+#signature .land>img.bg{display:block;width:844px;height:390px}
+#sigPad{position:absolute;left:17px;top:90px;width:810px;height:222px;border-radius:11px;touch-action:none;cursor:crosshair}
+#sigPad canvas{width:100%;height:100%;display:block}
+#sigOn{position:absolute;left:240px;top:320px;width:365px;height:65px;opacity:0;pointer-events:none;transition:opacity var(--dur-fast) var(--ease-soft)}
+#sigOn.on{opacity:1}
+
+@media (max-width:600px){body{padding-top:56px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<button class="restart" id="restart" type="button" aria-label="Restart prototype"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restart</button>
+<div id="fit"><div id="rot">
+<div class="lu-device-wrap" style="width:422px;height:879px"><div class="lu-device lu-dev-iphone" style="transform:scale(1.953704)"><div class="lu-dev-body"><div class="lu-dev-glass"><div class="lu-dev-screen" id="screen"><div id="stage" role="application" aria-label="Moneybox pension transfer prototype"></div><i class="lu-dev-island"></i></div></div></div></div></div>
+</div></div>
+<script src="/assets/622e8707a82572cd0b050f22befbcc61.js"></script>
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var stage=$('#stage'), rot=$('#rot'), fit=$('#fit');
+var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* screens: image, hotspots [x,y,w,h,action,label], lottie [file,x,y,size] */
+var S={
+ 'start':{h:[[16,781,358,44,'go:add-pension','Start now']],lot:['pot',110,86,167]},
+ 'add-pension':{h:[[4,48,40,40,'back','Close'],[16,268,358,56,'go:employer','Add a pension']]},
+ 'employer':{h:[[4,48,40,40,'back','Close'],[16,312,358,56,'go:employer-search','Add your employer']]},
+ 'employer-search':{h:[[4,46,40,40,'back','Back'],[16,104,358,36,'go:employer-list','Search for your employer'],[0,552,390,240,'go:employer-list','Type British']]},
+ 'employer-list':{h:[[4,46,40,40,'back','Back'],[0,172,390,370,'go:provider-add','British Airways']]},
+ 'provider-add':{h:[[4,48,40,40,'back','Close'],[32,408,326,58,'go:providers','Add pension provider']]},
+ 'providers':{h:[[4,46,40,40,'back','Back'],[16,400,358,318,'go:policy-optional','Aviva']]},
+ 'policy-optional':{h:[[4,48,40,40,'back','Close'],[32,481,326,58,'go:policy','Add policy number (optional)'],[16,751,358,44,'sheet:skip','Add pension']]},
+ 'policy':{h:[[4,46,40,40,'back','Back'],[16,187,358,48,'swap:policy-filled','Enter policy number']]},
+ 'policy-filled':{h:[[4,46,40,40,'back','Back'],[16,750,358,44,'go:complete','Add policy number']]},
+ 'complete':{h:[[4,48,40,40,'back','Close'],[16,751,358,44,'go:pensions','Add pension']]},
+ 'pensions':{h:[[16,268,358,56,'go:employer','Add another pension'],[16,773,358,44,'go:important','Continue']]},
+ 'important':{h:[[4,46,40,40,'back','Back'],[16,750,358,44,'go:signature-intro','I agree']]},
+ 'signature-intro':{h:[[65,400,261,32,'sheet:loa','What will my signature be used for?'],[16,690,358,44,'go:signature','Add signature'],[16,750,358,44,'go:building',"Don't use signature"]]},
+ 'signature':{land:1},
+ 'building':{lot:['loading',123,313,144],white:1},
+ 'submitted':{h:[[16,750,358,44,'restart','OK, got it!']],lot:['success',142.5,95.5,105]}
+};
+var IMG='img/', anims={};
+Object.keys(S).forEach(function(id){
+  var d=S[id], el=document.createElement('section'); el.className='scr'; el.id=id; el.setAttribute('aria-hidden','true');
+  if(d.land){
+    el.innerHTML='<div class="land"><img class="bg" src="'+IMG+'signature.png" alt="Your signature: draw in the box, then confirm"><div id="sigPad"><canvas id="sigCanvas"></canvas></div><img id="sigOn" src="'+IMG+'signature-filled.png" alt="">'
+      +'<button class="hs" style="left:4px;top:24px;width:40px;height:40px" data-a="back" aria-label="Back"></button>'
+      +'<button class="hs" style="left:756px;top:100px;width:68px;height:34px" data-a="clear" aria-label="Clear"></button>'
+      +'<button class="hs" id="sigGo" style="left:251px;top:330px;width:343px;height:44px" data-a="confirm" aria-label="Confirm signature"></button></div>';
+  } else {
+    var pg='<div class="pg"><img src="'+IMG+id+'.png" alt="">';
+    (d.h||[]).forEach(function(h){ pg+='<button class="hs" style="left:'+h[0]+'px;top:'+h[1]+'px;width:'+h[2]+'px;height:'+h[3]+'px" data-a="'+h[4]+'" aria-label="'+h[5]+'"></button>'; });
+    if(d.lot) pg+='<div class="lot" data-lot="'+d.lot[0]+'" style="left:'+d.lot[1]+'px;top:'+d.lot[2]+'px;width:'+d.lot[3]+'px;height:'+d.lot[3]+'px"></div>';
+    el.innerHTML=pg+'</div>';
+  }
+  el.insertAdjacentHTML('beforeend','<div class="shade"></div>');
+  stage.appendChild(el);
+});
+stage.insertAdjacentHTML('beforeend','<div class="scrim" id="scrim"></div>'
+ +'<div class="sheet" id="skip"><img src="'+IMG+'skip-sheet.png" alt="Continuing without a policy number. Please note if you continue without a policy number, it could delay the progress."><button class="hs" style="left:16px;top:146px;width:172px;height:44px" data-a="close" aria-label="Cancel"></button><button class="hs" style="left:202px;top:146px;width:172px;height:44px" data-a="close-go:pensions" aria-label="Continue"></button></div>'
+ +'<div class="sheet" id="loa"><img src="'+IMG+'signature-sheet.png" alt="What will my signature be used for?"><button class="hs" style="left:340px;top:12px;width:44px;height:44px" data-a="close" aria-label="Close"></button></div>');
+
+/* lottie */
+function lotLoad(){ if(!window.lottie) return;
+  $$('[data-lot]').forEach(function(c){ var n=c.getAttribute('data-lot'); if(anims[n]) return;
+    fetch('lottie/'+n+'.json').then(function(r){return r.json();}).then(function(j){
+      anims[n]=lottie.loadAnimation({container:c,renderer:'svg',loop:n==='loading',autoplay:false,animationData:j});
+      var s=c.closest('.scr'); if(s&&s.classList.contains('on')) play(s);
+    });
+  });
+}
+function play(s){ $$('[data-lot]',s).forEach(function(c){ var a=anims[c.getAttribute('data-lot')]; if(a){ if(RM) a.goToAndStop(a.totalFrames-1,true); else a.goToAndPlay(0,true);} }); }
+lotLoad();
+
+/* navigation: iOS-style push and pop on Lu's motion tokens */
+var stack=['start'], busy=false, timer=null;
+var DUR=RM?1:600, EASE='cubic-bezier(.32,.72,0,1)';
+function scr(id){ return document.getElementById(id); }
+function enter(id){ var s=scr(id); s.classList.add('on'); s.removeAttribute('aria-hidden'); s.scrollTop=0; play(s);
+  clearTimeout(timer);
+  if(id==='building') timer=setTimeout(function(){ swap('submitted',true); }, RM?1200:2800);
+}
+function leave(id){ var s=scr(id); s.classList.remove('on'); s.setAttribute('aria-hidden','true'); s.style.transform=''; s.style.zIndex=''; }
+function anim(el,kf){ return el.animate(kf,{duration:DUR,easing:EASE,fill:'forwards'}).finished; }
+function setLand(on){ if(rot.classList.contains('land')===on) return Promise.resolve(); rot.classList.toggle('land',on); doFit(); return new Promise(function(r){ setTimeout(r,RM?1:860); }); }
+function push(id){ if(busy) return; busy=true;
+  var from=scr(stack[stack.length-1]), to=scr(id), land=id==='signature';
+  var pre=land?setLand(true):Promise.resolve();
+  if(land){ to.style.zIndex=2; enter(id); to.style.opacity=0; to.animate([{opacity:0},{opacity:1}],{duration:RM?1:300,easing:'ease',fill:'forwards'}).finished.then(function(a){ to.style.opacity=''; }); }
+  stack.push(id);
+  if(land){ pre.then(function(){ sizeCanvas(); leave(from.id); busy=false; }); return; }
+  to.style.zIndex=2; from.style.zIndex=1; enter(id);
+  var sh=$('.shade',from);
+  Promise.all([anim(to,[{transform:'translateX(100%)'},{transform:'none'}]),anim(from,[{transform:'none'},{transform:'translateX(-30%)'}]),anim(sh,[{opacity:0},{opacity:.12}])]).then(function(){
+    leave(from.id); from.getAnimations().forEach(function(a){a.cancel();}); sh.getAnimations().forEach(function(a){a.cancel();}); to.getAnimations().forEach(function(a){a.cancel();}); to.style.transform='none'; to.style.zIndex=''; busy=false; });
+}
+function pop(){ if(busy||stack.length<2) return; busy=true;
+  var from=scr(stack.pop()), to=scr(stack[stack.length-1]);
+  if(from.id==='signature'){ enter(to.id); to.style.zIndex=1; from.style.zIndex=2;
+    from.animate([{opacity:1},{opacity:0}],{duration:RM?1:300,easing:'ease',fill:'forwards'}).finished.then(function(){ leave(from.id); from.getAnimations().forEach(function(a){a.cancel();}); to.style.zIndex=''; });
+    setLand(false).then(function(){ busy=false; }); return; }
+  from.style.zIndex=2; to.style.zIndex=1; enter(to.id); var sh=$('.shade',to);
+  Promise.all([anim(from,[{transform:'none'},{transform:'translateX(100%)'}]),anim(to,[{transform:'translateX(-30%)'},{transform:'none'}]),anim(sh,[{opacity:.12},{opacity:0}])]).then(function(){
+    leave(from.id); [from,to,sh].forEach(function(e){ e.getAnimations().forEach(function(a){a.cancel();}); }); to.style.zIndex=''; busy=false; });
+}
+/* in-place change (typing a policy number) or a crossfade (loading to submitted) */
+function swap(id,fade){ var from=scr(stack[stack.length-1]), to=scr(id); stack[stack.length-1]=id; to.style.zIndex=2; enter(id);
+  if(!fade||RM){ leave(from.id); to.style.zIndex=''; return; }
+  to.animate([{opacity:0},{opacity:1}],{duration:600,easing:'cubic-bezier(.22,1,.36,1)'}).finished.then(function(){ leave(from.id); to.style.zIndex=''; });
+}
+function openSheet(id){ $('#scrim').classList.add('on'); $('#scrim').dataset.sheet=id; scr(id).classList.add('on'); }
+function closeSheet(){ var id=$('#scrim').dataset.sheet; if(id) scr(id).classList.remove('on'); $('#scrim').classList.remove('on'); $('#scrim').dataset.sheet=''; }
+$('#scrim').addEventListener('click',closeSheet);
+function restart(){ clearTimeout(timer); closeSheet(); clearSig(); busy=false;
+  var land=rot.classList.contains('land');
+  $$('.scr').forEach(function(s){ s.getAnimations().forEach(function(a){a.cancel();}); leave(s.id); s.style.opacity=''; });
+  $$('.shade').forEach(function(s){ s.getAnimations().forEach(function(a){a.cancel();}); });
+  stack=['start']; enter('start'); if(land) setLand(false);
+}
+$('#restart').addEventListener('click',restart);
+
+stage.addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');
+  if(!b){ if(e.target.closest('#sigPad')||e.target.closest('.sheet')) return; stage.classList.add('hint'); setTimeout(function(){ stage.classList.remove('hint'); },500); return; }
+  var a=b.getAttribute('data-a');
+  if(a==='back') pop();
+  else if(a==='restart') restart();
+  else if(a==='close') closeSheet();
+  else if(a.indexOf('close-go:')===0){ closeSheet(); setTimeout(function(){ push(a.slice(9)); },RM?1:250); }
+  else if(a.indexOf('go:')===0) push(a.slice(3));
+  else if(a.indexOf('swap:')===0) swap(a.slice(5));
+  else if(a.indexOf('sheet:')===0) openSheet(a.slice(6));
+  else if(a==='clear') clearSig();
+  else if(a==='confirm'){ if(!hasInk) return; stack.pop(); stack.push('signature'); confirmSig(); }
+});
+
+/* signature pad: the device turns to landscape and the content turns back, so it reads upright */
+var cv=$('#sigCanvas'), pad=$('#sigPad'), ctx=null, drawing=false, last=null, hasInk=false, n=0;
+function sizeCanvas(){ var r=Math.max(2,window.devicePixelRatio||1); cv.width=810*r; cv.height=222*r; ctx=cv.getContext('2d'); ctx.scale(r,r); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#0B4A5A'; }
+function local(e){ var rc=pad.getBoundingClientRect(); return { x:(e.clientX-rc.left)/rc.width*810, y:(e.clientY-rc.top)/rc.height*222 }; }
+pad.addEventListener('pointerdown',function(e){ if(!ctx) sizeCanvas(); pad.setPointerCapture(e.pointerId); drawing=true; last=local(e); });
+pad.addEventListener('pointermove',function(e){ if(!drawing) return; var p=local(e), d=Math.hypot(p.x-last.x,p.y-last.y); ctx.lineWidth=Math.max(2.4,4.6-d*.12); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.quadraticCurveTo(last.x,last.y,(last.x+p.x)/2,(last.y+p.y)/2); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; if(++n>8&&!hasInk){ hasInk=true; $('#sigOn').classList.add('on'); } });
+['pointerup','pointercancel'].forEach(function(t){ pad.addEventListener(t,function(){ drawing=false; }); });
+function clearSig(){ if(ctx) ctx.clearRect(0,0,810,222); hasInk=false; n=0; $('#sigOn').classList.remove('on'); }
+function confirmSig(){ busy=true; var from=scr('signature'), to=scr('building'); stack[stack.length-1]='building';
+  to.style.zIndex=1; from.style.zIndex=2; enter('building');
+  from.animate([{opacity:1},{opacity:0}],{duration:RM?1:300,easing:'ease',fill:'forwards'}).finished.then(function(){ leave('signature'); from.getAnimations().forEach(function(a){a.cancel();}); to.style.zIndex=''; clearSig(); });
+  setLand(false).then(function(){ busy=false; });
+}
+
+/* fit the phone to the window; never above its true size, as the screens are 1x */
+function doFit(){ var land=rot.classList.contains('land'), w=land?879:422, h=land?422:879;
+  var top=innerWidth<=600?88:32; var k=Math.min((innerWidth-32)/w,(innerHeight-top)/h,1); fit.style.transform='scale('+k+')'; }
+addEventListener('resize',doFit); doFit();
+enter('start');
+})();
+</script>
+</body>
+</html>
