@@ -3441,6 +3441,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .djcs .dl .cs-eh,.djcs .dl .eh{white-space:nowrap!important;text-align:left}
 .djcs .dl .cs-eh.wrap,.djcs .dl .eh.wrap{white-space:normal!important}
 .xp .djcs .body{padding-top:0}
+.xp .djcs .ph.lot-t{overflow:visible}
 .djcs .ovl-body.dj-live{padding:0;overflow:hidden}
 .djcs .ovl-body.dj-dev{padding:24px}
 .djcs .ovl-body>iframe.dj-pf{display:block;width:100%;height:100%;border:0;background:transparent}
@@ -3755,7 +3756,7 @@ function csRun(vp, t0) {
       var hero = vp.querySelector('.hero'), himg = hero && hero.querySelector('.cs-img');
       if (himg && hero && st < hero.offsetHeight + vh) himg.style.translate = '0px ' + (st * 0.3).toFixed(1) + 'px';
       [].forEach.call(vp.querySelectorAll('.ph img, .cs-card .shot img'), function (img) {
-        var r = img.parentElement.getBoundingClientRect(); if (r.bottom < vr.top - 100 || r.top > vr.bottom + 100) return;
+        if (img.closest('.djcs')) return; var r = img.parentElement.getBoundingClientRect(); if (r.bottom < vr.top - 100 || r.top > vr.bottom + 100) return;
         var c = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vr.top - vh / 2) / vh));
         img.style.scale = '1.08'; img.style.translate = '0px ' + (c * -24).toFixed(1) + 'px';
       });
@@ -4827,7 +4828,7 @@ class Component extends DCLogic {
     if (dy || root.classList.contains('mob')) this._anims.push(hero.animate([{ height: a.h + 'px' }, { height: hh + 'px' }], { duration: D, easing: ease }));
     if (x) x.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: reduce ? 0 : 300, delay: reduce ? 0 : D * .55, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
     this.bgOut(reduce);
-    this._csIo = csRun(vp, Date.now());
+    this._csIo = i === 1 ? null : csRun(vp, Date.now());
     if (i === 0) sxRun(vp);
     if (i === 1) djRun(vp);
     // back to top: a floating button, bottom right, once you've scrolled down the case study
