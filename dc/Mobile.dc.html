@@ -5836,7 +5836,7 @@ class Component extends DCLogic {
       this._anims.push(dvh.animate([{ transform: 'translate(' + dtx.toFixed(2) + 'px,' + dty.toFixed(2) + 'px) ' + dM + ' scale(' + (ds0 / dhs).toFixed(4) + ')' }, { transform: dM }], { duration: D, easing: ease }));
       if (i === 1 || i === 2) djLotNow(dvh.parentElement, dvc);
     }
-    if (x) x.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: reduce ? 0 : 300, delay: reduce ? 0 : D * .55, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
+    var xa = x ? x.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: reduce ? 0 : 300, delay: reduce ? 0 : D * .55, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' }) : null;
     this.bgOut(reduce);
     this._csIo = (i === 1 || i === 2) ? null : csRun(vp, Date.now());
     if (i === 0) sxRun(vp);
@@ -5851,12 +5851,22 @@ class Component extends DCLogic {
     this._csTopFn = function () { if (!topTick) topTick = requestAnimationFrame(topUpd); };
     vp.addEventListener('scroll', this._csTopFn, { passive: true });
     tb.addEventListener('click', function () { vp.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+    /* mobile Safari paints a freshly inserted case study a few frames late, so the first frames of the morph showed the
+       device screen without its frame or the white hero. Hold everything on its first frame, let the page paint it
+       (nearly invisible, with the card still showing in its curve), then start the morph. */
+    if (mobL && !reduce) {
+      var gate = (this._anims || []).concat(this._bg || []).concat(xa ? [xa] : []);
+      gate.forEach(function (an) { try { an.pause(); } catch (err) {} });
+      xp.style.opacity = '0.001'; this.lensSet(c); c.style.visibility = '';
+      var go = function () { xp.style.opacity = ''; if (self._open !== i || self._closing) return; c.style.visibility = 'hidden'; gate.forEach(function (an) { try { an.play(); } catch (err) {} }); };
+      requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 80); }); });
+    }
   }
   closeCard(e) {
     if (e && e.stopPropagation) e.stopPropagation();
     var i = this._open, xp = this._xp, self = this;
     if (i == null || !xp || this._closing) return;
-    this._closing = true;
+    this._closing = true; xp.style.opacity = '';
     if (this._csFit) { window.removeEventListener('resize', this._csFit); this._csFit = null; }
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var vp = xp.querySelector('.cs-vp');
