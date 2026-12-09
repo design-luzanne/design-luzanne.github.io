@@ -5680,6 +5680,16 @@ class Component extends DCLogic {
     if (c) { c.style.transition = ''; c.style.transform = ''; }
     if (img) { img.style.transition = ''; img.style.transform = ''; }
   }
+  /* mobile: put a card straight into the lens curve it has at rest, so the case study can open from and land on the card as it is seen */
+  lensSet(card) {
+    var sc = this._sc;
+    if (!card || !sc || !LENS || this._reduce) return;
+    var top = card.offsetTop - sc.scrollTop - 40, bot = top + card.offsetHeight, view = sc.clientHeight - 80;
+    var n = top < 0 ? Math.max(-1, top / card.offsetHeight) : (bot > view ? Math.min(1, (bot - view) / card.offsetHeight) : 0), a = Math.abs(n);
+    card._n = n; card.style.transition = 'none';
+    card.style.transformOrigin = '50% ' + (n < 0 ? '100%' : '0%');
+    card.style.transform = 'perspective(1100px) rotateX(' + (-n * 18).toFixed(2) + 'deg) scale(' + (1 - a * 0.07).toFixed(4) + ')';
+  }
   /* the rest of the page steps back while a card is open */
   bgParts() {
     // each part recedes into depth with a little drift away from the card
@@ -5767,9 +5777,12 @@ class Component extends DCLogic {
     if (SCREEN !== 'card' && !csUnlocked()) { this.askPw(i); return; }
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var vp = xp.querySelector('.cs-vp'); if (!vp) return;
+    /* mobile: the card sits in a gentle lens curve, so measure it as it is seen (before it is flattened) and open from exactly that box */
+    var mobL = root.classList.contains('mob'), dselV = i === 1 ? '.dj-cov-go' : i === 0 ? '.lap' : i === 2 ? '.mb-cov-go' : null, dvV = mobL && dselV ? c.querySelector(dselV) : null;
+    var aV = mobL ? this.rel(c) : null, fV = mobL ? this.coverBox(img) : null, dfV = dvV && dvV.getBoundingClientRect().width ? this.rel(dvV) : null;
     this.freeze(i);
     var W = root.clientWidth, H = root.clientHeight, st = root.scrollTop;
-    var a = this.rel(c), from = this.coverBox(img);
+    var a = aV || this.rel(c), from = fV || this.coverBox(img);
     this._open = i;
     vp.innerHTML = i === 0 ? SX_HTML : i === 1 ? DJ_HTML : i === 2 ? MB_HTML : CS_HTML; vp.scrollTop = 0;
     xp.style.left = '0px'; xp.style.top = st + 'px'; xp.style.width = W + 'px'; xp.style.height = H + 'px'; xp.style.borderRadius = '0px';
@@ -5813,9 +5826,12 @@ class Component extends DCLogic {
        while the device on the card travels into the hero's; a moving screen carries over frame for frame */
     var dsel = i === 1 ? '.dj-cov-go' : i === 0 ? '.lap' : i === 2 ? '.mb-cov-go' : null, dvc = dsel ? c.querySelector(dsel) : null, dvh = dvc ? hero.querySelector(dsel) : null;
     if (dvc && dvh && dvc.getBoundingClientRect().width) {
-      this._anims.push(hero.animate([{ width: a.w + 'px', transform: 'translateX(' + ((a.x + a.w / 2) - (hr.x + hw / 2)).toFixed(2) + 'px)' }, { width: hw + 'px', transform: 'none' }], { duration: D, easing: ease }));
+      var hx0 = (a.x + a.w / 2) - (hr.x + hw / 2);
+      /* mobile: the hero sits flush left in its column, so a wider hero grows to the right; line its left edge up with the card's instead of its centre */
+      if (mobL) { var hws0 = hero.style.width; hero.style.width = a.w + 'px'; hx0 = a.x - this.rel(hero).x; hero.style.width = hws0; }
+      this._anims.push(hero.animate([{ width: a.w + 'px', transform: 'translateX(' + hx0.toFixed(2) + 'px)' }, { width: hw + 'px', transform: 'none' }], { duration: D, easing: ease }));
       var dM = getComputedStyle(dvh).transform, dhs = new DOMMatrix(dM).a || 1, dog = getComputedStyle(dvh).transformOrigin.split(' ').map(parseFloat);
-      var dfr = this.rel(dvc), dtr = this.rel(dvh), ds0 = dhs * dfr.w / (dtr.w || 1);
+      var dfr = dfV || this.rel(dvc), dtr = this.rel(dvh), ds0 = dhs * dfr.w / (dtr.w || 1);
       var dtx = dfr.x - dtr.x + (dog[0] || 0) * (ds0 - dhs), dty = dfr.y - dtr.y + (dog[1] || 0) * (ds0 - dhs);
       this._anims.push(dvh.animate([{ transform: 'translate(' + dtx.toFixed(2) + 'px,' + dty.toFixed(2) + 'px) ' + dM + ' scale(' + (ds0 / dhs).toFixed(4) + ')' }, { transform: dM }], { duration: D, easing: ease }));
       if (i === 1 || i === 2) djLotNow(dvh.parentElement, dvc);
@@ -5853,6 +5869,9 @@ class Component extends DCLogic {
       (self._anims || []).forEach(function (x) { x.cancel(); });
       (self._bg || []).forEach(function (x) { x.cancel(); });
       if (c) c.style.visibility = 'hidden';
+      /* mobile: give the (hidden) card its resting lens curve now, so the case study lands on the card exactly as it will be seen, with no settle afterwards */
+      var mobL = !!(root && root.classList.contains('mob'));
+      if (c && mobL) { self.unfreeze(i); self.lensSet(c); if (img) void img.offsetWidth; }
       var a = c ? self.rel(c) : { x: 0, y: 0, w: W, h: H }, to = img ? self.coverBox(img) : null;
       var D = reduce ? 0 : 780, ease = 'cubic-bezier(.65,0,.35,1)';
       if (ci && ci.style.translate) { var tr0 = ci.style.translate; ci.style.translate = ''; try { ci.animate([{ translate: tr0 }, { translate: '0px 0px' }], { duration: D, easing: ease }); } catch (err) {} }
@@ -5866,7 +5885,7 @@ class Component extends DCLogic {
         ci.animate([{ transform: 'translate(0px,0px) scale(1)' }, { transform: t1 }], { duration: D, easing: ease, fill: 'forwards' });
       }
       /* mobile: the case study's top card grows or shrinks to the card's exact size, so it lands in the box in one move */
-      if (hero && ci && img && root && root.classList.contains('mob')) { self.unfreeze(i); void img.offsetWidth; var to2 = self.coverBox(img);
+      if (hero && ci && img && root && root.classList.contains('mob')) { var to2 = self.coverBox(img);
         ci.animate([{ left: ci.style.left, top: ci.style.top, width: ci.style.width, height: ci.style.height }, { left: (to2.x - a.x).toFixed(1) + 'px', top: (to2.y - a.y).toFixed(1) + 'px', width: to2.w.toFixed(1) + 'px', height: to2.h.toFixed(1) + 'px' }], { duration: D, easing: ease, fill: 'forwards' }); }
       /* mobile: the page never moves; the case study's top card slides to wherever the card is and lands in it */
       if (hero && root && root.classList.contains('mob')) { var dyc = Math.round(a.y - self.rel(hero).y); if (dyc) vp.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(' + dyc + 'px)' }], { duration: D, easing: ease, fill: 'forwards' }); }
@@ -5875,6 +5894,8 @@ class Component extends DCLogic {
       var dsel = i === 1 ? '.dj-cov-go' : i === 0 ? '.lap' : i === 2 ? '.mb-cov-go' : null, dvc = (dsel && c) ? c.querySelector(dsel) : null, dvh = (dvc && hero) ? hero.querySelector(dsel) : null;
       if (dvc && dvh && dvc.getBoundingClientRect().width) {
         var dhr = self.rel(hero), dhx = (a.x + a.w / 2) - (dhr.x + dhr.w / 2), dW = hero.offsetWidth;
+        /* mobile: the hero is flush left in its column, so line up left edges (a wider hero grows to the right) */
+        if (mobL) { var dws0 = hero.style.width; hero.style.width = a.w + 'px'; dhx = a.x - self.rel(hero).x; hero.style.width = dws0; }
         var dM = getComputedStyle(dvh).transform, dhs = new DOMMatrix(dM).a || 1, dog = getComputedStyle(dvh).transformOrigin.split(' ').map(parseFloat);
         var dws = hero.style.width, dts = hero.style.transform;
         hero.style.width = a.w + 'px'; hero.style.transform = 'translateX(' + dhx + 'px)';
@@ -5887,12 +5908,12 @@ class Component extends DCLogic {
       }
       var an = xp.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clip(a, 40) }], { duration: D, easing: ease, fill: 'forwards' });
       an.onfinish = function () {
-        if (c) { c._n = 0; c.style.opacity = ''; c.style.visibility = ''; } /* lands flat and full colour, then eases into its curve */
+        if (c) { if (!mobL) c._n = 0; c.style.opacity = ''; c.style.visibility = ''; } /* lands in its resting curve (mobile) or flat (desktop), full colour */
         xp.style.display = 'none';
         xp.getAnimations({ subtree: true }).forEach(function (x) { x.cancel(); });
         vp.innerHTML = '';
         if (root) root.style.overflowY = self._rootOv || '';
-        self.unfreeze(i);
+        self.unfreeze(i); if (c && mobL) { self.lensSet(c); var cc = c; requestAnimationFrame(function () { cc.style.transition = ''; }); }
         self._open = null; self._closing = false;
       };
     };
