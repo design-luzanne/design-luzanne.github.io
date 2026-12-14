@@ -2876,8 +2876,8 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 
 /* SAWEX case study on a phone: one column, devices scaled to fit */
 .xp .cs-vp{container-type:inline-size}
-@container (max-width: 760px){
-.sxcs .pg{width:100%;padding:16px 16px 0;gap:24px}
+@container (max-width: 1023px){
+.sxcs .pg{width:100%;max-width:none;padding:16px 16px 0;gap:24px}
 .sxcs .hero{width:100%;height:260px;border-radius:32px}
 .sxcs .hero .lap-hero{left:calc(50% - 160px)!important;top:24px!important;transform:scale(.341)}
 .sxcs .meta{flex-wrap:wrap;justify-content:center}
@@ -2896,6 +2896,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .sxcs .next{flex-direction:column;align-items:flex-start;padding:16px;gap:16px}
 .sxcs .next>div:first-child{width:100%!important;height:160px!important}
 .sxcs .mt{padding:24px}
+@container (min-width:600px){.sxcs .pg{padding-left:clamp(24px,calc(24px + round(down,100cqw - 768px,80px)/2),144px);padding-right:clamp(24px,calc(24px + round(down,100cqw - 768px,80px)/2),144px)}}
 }
 
 /* no grey tap flash on iPhone; keyboard focus still shows */
@@ -4191,7 +4192,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .mbcs .ovl-body{flex:1;min-height:0;margin:0 12px 12px;border-radius:24px;background:var(--background-surface-subtle);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
 .mbcs .ovl-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
 .mbcs .vp{width:390px;height:844px;-webkit-overflow-scrolling:touch}
-.mbcs .pg{width:390px;padding:16px 16px 48px;gap:16px;align-items:stretch}
+.mbcs .pg{width:100%;max-width:none;padding:16px 16px 48px;gap:16px;align-items:stretch}
 .mbcs .hero{width:auto;height:400px}
 .mbcs .x{top:16px;right:16px}
 .mbcs .meta{flex-wrap:wrap;justify-content:center}
@@ -4380,6 +4381,7 @@ section.fd2:has(.toast) .cf [data-k="help"]{opacity:0!important;transition:opaci
 .mbcs .dl.hl .ei.on .eb{cursor:pointer}
 .mbcs .pvland img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .mbcs .dl .eh.wrap{flex-direction:row;width:auto}
+@container (min-width:600px){.mbcs .pg{padding-left:clamp(24px,calc(24px + round(down,100cqw - 768px,80px)/2),144px);padding-right:clamp(24px,calc(24px + round(down,100cqw - 768px,80px)/2),144px)}}
 </style>
 </helmet>
 <div class="{{themeClass}} mob" ref="{{setRoot}}" style="--fade: {{fadeCss}}; position: relative; width: 100%; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; background: var(--background-page)">
