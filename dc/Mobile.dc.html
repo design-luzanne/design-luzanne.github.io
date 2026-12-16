@@ -4782,7 +4782,7 @@ var ASK = [{"id": "about", "keys": ["who are you", "about you", "yourself", "bac
 /* tapping a project card should never scroll the page to bring it into view: stop the focus jump */
 document.addEventListener('mousedown', function (e) { var c = e.target && e.target.closest && e.target.closest('.side .card'); if (c && c.closest('.mob')) e.preventDefault(); }, true);
 var ASK_FALLBACK = "Good question. I'd rather answer that one myself.";
-var LENS = false;
+var LENS = true;
 var OPTS = '';
 var BRINGCH = -1;
 var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
