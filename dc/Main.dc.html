@@ -4719,6 +4719,20 @@ function runE(h){ var it=[].slice.call(h.querySelectorAll('.ei')), list=h.queryS
 /* Case study password: one password unlocks every case study, remembered on this device. A courtesy lock, not real security. */
 var PW_HASH = '2a8na2481yo', PW_KEY = 'lu-cs-unlock', pwOpen = false;
 function pwHash(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+function phTravel(hp, cp, box, hr, hw, hh, dy, D, ease, closing) {
+  /* a photo cover travels as one picture: it starts (or lands) exactly as the card shows it and scales into the hero's crop */
+  var nw = hp.naturalWidth || cp.naturalWidth, nh = hp.naturalHeight || cp.naturalHeight; if (!nw || !nh || !hw || !hh) return null;
+  var pos = function (el) { var p = getComputedStyle(el).objectPosition.split(' '); return [(parseFloat(p[0]) || 50) / 100, (parseFloat(p[1]) || 50) / 100]; };
+  var cover = function (w, h, q) { var s = Math.max(w / nw, h / nh), iw = nw * s, ih = nh * s; return { x: (w - iw) * q[0], y: (h - ih) * q[1], w: iw, h: ih }; };
+  var R = cover(hw, hh, pos(hp)), C = cover(box.w, box.h, pos(cp));
+  var k = C.w / R.w, tx = box.x + C.x - hr.x - R.x, ty = box.y + C.y - hr.y - dy - R.y;
+  hp.style.cssText = 'left:' + R.x.toFixed(2) + 'px;top:' + R.y.toFixed(2) + 'px;width:' + R.w.toFixed(2) + 'px;height:' + R.h.toFixed(2) + 'px;right:auto;bottom:auto;object-fit:fill;transform-origin:0 0';
+  var t = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + k.toFixed(5) + ')';
+  var an = hp.animate(closing ? [{ transform: 'none' }, { transform: t }] : [{ transform: t }, { transform: 'none' }], { duration: D, easing: ease, fill: closing ? 'forwards' : 'none' });
+  hp._phAn = an;
+  if (!closing) { var clr = function () { if (hp._phAn === an) hp.style.cssText = ''; }; an.onfinish = clr; an.oncancel = clr; }
+  return an;
+}
 function csUnlocked() { if (pwOpen) return true; try { if (window.localStorage.getItem(PW_KEY) === PW_HASH) { pwOpen = true; return true; } } catch (e) {} return false; }
 var PW_HTML = '<div class="pw-scrim"></div><div class="pw-card" role="dialog" aria-modal="true" aria-labelledby="pw-t"><button type="button" class="pw-x" aria-label="Close"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button><span class="pw-ico"><svg class="cl" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"></path></svg><svg class="op" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H96V56a32,32,0,0,1,32-32c15.37,0,29.2,11,32.16,25.59a8,8,0,0,0,15.68-3.18C171.32,24.15,151.2,8,128,8A48.05,48.05,0,0,0,80,56V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm0,128H48V96H208V208Z"></path></svg></span><div class="pw-hd"><p class="pw-h" id="pw-t">This case study is private</p><p class="pw-b">Enter the password once to see this and every other case study.</p></div><div class="pw-fm"><label class="pw-fld"><input type="password" name="password" autocomplete="current-password" placeholder="Password" aria-label="Password" aria-describedby="pw-e"><button type="button" class="pw-go" aria-label="Unlock"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"></path></svg></button></label><p class="pw-err" id="pw-e" role="alert">That password didn\u2019t work. Check it and try again.</p></div><p class="pw-ask">Need the password? <a href="#contact" class="pw-a">Ask me for it</a></p></div>';
 class Component extends DCLogic {
@@ -5620,7 +5634,8 @@ class Component extends DCLogic {
       this._anims.push(dvh.animate([{ transform: 'translate(' + dtx.toFixed(2) + 'px,' + dty.toFixed(2) + 'px) ' + dM + ' scale(' + (ds0 / dhs).toFixed(4) + ')' }, { transform: dM }], { duration: D, easing: ease }));
       if (i === 1 || i === 2) djLotNow(dvh.parentElement, dvc);
     } else if ((i === 1 && hero.querySelector('.dj-photo')) || (i === 0 && hero.querySelector('.sx-photo'))) {
-      this._anims.push(hero.animate([{ width: a.w + 'px', transform: 'translateX(' + ((a.x + a.w / 2) - (hr.x + hw / 2)).toFixed(2) + 'px)' }, { width: hw + 'px', transform: 'none' }], { duration: D, easing: ease }));
+      var php = hero.querySelector('.dj-photo img, .sx-photo img'), phc = c.querySelector('.dj-photo img, .sx-photo img'), pha = (php && phc) ? phTravel(php, phc, a, hr, hw, hh, dy || 0, D, ease, false) : null;
+      if (pha) this._anims.push(pha);
     }
     if (x) x.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: reduce ? 0 : 300, delay: reduce ? 0 : D * .55, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
     this.bgOut(reduce);
@@ -5685,9 +5700,9 @@ class Component extends DCLogic {
         hero.animate([{ width: dW + 'px', transform: 'none' }, { width: a.w + 'px', transform: 'translateX(' + dhx.toFixed(2) + 'px)' }], { duration: D, easing: ease, fill: 'forwards' });
         dvh.animate([{ transform: dM }, { transform: 'translate(' + dtx.toFixed(2) + 'px,' + dty.toFixed(2) + 'px) ' + dM + ' scale(' + (ds0 / dhs).toFixed(4) + ')' }], { duration: D, easing: ease, fill: 'forwards' });
         if (i === 1 || i === 2) djLotSync(dvh, dvc);
-      } else if (hero && ((i === 1 && hero.querySelector('.dj-photo')) || (i === 0 && hero.querySelector('.sx-photo')))) {
-        var phr = self.rel(hero), phx = (a.x + a.w / 2) - (phr.x + phr.w / 2);
-        hero.animate([{ width: hero.offsetWidth + 'px', transform: 'none' }, { width: a.w + 'px', transform: 'translateX(' + phx.toFixed(2) + 'px)' }], { duration: D, easing: ease, fill: 'forwards' });
+      } else if (hero && c && ((i === 1 && hero.querySelector('.dj-photo')) || (i === 0 && hero.querySelector('.sx-photo')))) {
+        var php2 = hero.querySelector('.dj-photo img, .sx-photo img'), phc2 = c.querySelector('.dj-photo img, .sx-photo img');
+        if (php2 && phc2) phTravel(php2, phc2, a, self.rel(hero), hero.offsetWidth, hero.offsetHeight, dyc || 0, D, ease, true);
       }
       var an = xp.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clip(a, 40) }], { duration: D, easing: ease, fill: 'forwards' });
       an.onfinish = function () {
